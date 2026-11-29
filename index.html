@@ -60,6 +60,14 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .seg button{flex:1 1 0;min-width:0;padding:9px 2px;border-radius:10px;border:0;background:transparent;color:var(--tx);font:600 13px var(--font);touch-action:manipulation;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s}
 .seg button.on{background:rgba(255,255,255,.22);box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 .5px 0 rgba(255,255,255,.3)}
 .subseg{margin:12px 0 14px}
+.tbar{display:flex;gap:2px;margin:10px -6px 0;padding:6px 4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:20px}
+.tbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;background:none;border:0;border-radius:14px;color:var(--tx3);font:600 10.5px var(--font);cursor:pointer;transition:color .2s,background .2s}
+.tbar button svg{width:22px;height:22px}
+.tbar button.on{color:#fff;background:rgba(255,255,255,.1)}.tbar button.on svg{stroke:url(#tbg)}
+body.pvmini .tbar button span{display:none}body.pvmini .tbar button{padding:5px 0}
+body.design-nopack #segPack{display:none}
+.subh{font:700 13px var(--font);color:var(--tx3);margin:18px 4px 8px}
+
 .avgal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.avc{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;background:#26262e;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;color:var(--tx);cursor:pointer}.avc img{width:100%;height:100%;object-fit:cover;display:block}.avc span{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 5px;font:600 11px var(--font);background:linear-gradient(transparent,rgba(0,0,0,.75))}.avc i{font-style:normal;font-size:28px;opacity:.7}.avc.on{outline:3px solid #fff;outline-offset:-3px}
 .avr{display:flex;align-items:center;gap:10px;margin-top:10px}.avr>span{flex:0 0 54px;font:600 13px var(--font);color:var(--tx2)}.avr>div{display:flex;gap:6px;flex-wrap:wrap}.sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer;color:var(--tx);background:var(--fill);font-size:13px}.sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 body:not(.pro) .pro{display:none!important}
@@ -185,7 +193,7 @@ details.card[open] summary{margin-bottom:12px}
 </style>
 </head>
 <body>
-<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 3.6</div></header>
+<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 3.7</div></header>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="navgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A8FF"/><stop offset="1" stop-color="#4FD8FF"/></linearGradient></defs></svg>
 
 <main>
@@ -226,6 +234,11 @@ details.card[open] summary{margin-bottom:12px}
     <div class="row2" style="margin-top:10px"><button class="btn sm" id="btnLogCopy">Kopieren</button><button class="btn sm" id="btnLogClear">Leeren</button></div>
     <p class="hint">HOOK schreibt hier jeden Fehler mit (Uhrzeit, Version, was gerade lief). Bei Problemen „Kopieren“ tippen und mir in den Chat einfügen.</p>
   </details>
+    <div class="card"><div class="lbl"><span>Pollinations-Key (optional)</span><span id="keyStat"></span></div>
+      <input type="text" id="inKey" placeholder="pk_…  (leer = Gratis-Modus)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="hint">Mit Key erzeugt HOOK 4 Bilder gleichzeitig in wenigen Sekunden, ohne Logo. Ohne Key: ca. 1 Bild pro 45 s plus AI Horde.</p>
+      <a class="btn sm" href="https://enter.pollinations.ai" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none;display:flex;justify-content:center">Gratis-Key holen</a>
+    </div>
 </section>
 
 <!-- 02 SYNC -->
@@ -256,7 +269,7 @@ details.card[open] summary{margin-bottom:12px}
 </section>
 
 <!-- 03 DESIGN -->
-<section class="tab" id="tab-design">
+<section class="tab" id="tab-design"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="tbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs></svg>
   <div class="stick">
     <div class="pv" id="pvWrap"><canvas id="cv" width="1080" height="1920"></canvas></div>
     <div class="player">
@@ -265,11 +278,11 @@ details.card[open] summary{margin-bottom:12px}
       <span class="mono" id="pvT">0:00</span>
     </div>
     <div class="fbar" id="segPack"></div>
-    <div class="seg subseg" id="segSub"><button data-v="look">Farbe</button><button data-v="dir">Regie</button><button data-v="img">Bilder</button><button data-v="avatar">Figur</button><button data-v="title">Titel</button></div>
+    <div class="tbar" id="segSub"><button data-v="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.2-1.8-.5-1 .2-2 1.3-2H17a4 4 0 0 0 4-4c0-5.3-4-10.2-9-10.2z"/><circle cx="7.5" cy="11.5" r="1.1"/><circle cx="10" cy="7.2" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/></svg><span>Stil</span></button><button data-v="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span>Text</span></button><button data-v="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2.5"/><path d="M16 11l5-3v9l-5-3"/></svg><span>Regie</span></button><button data-v="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Bilder</span></button><button data-v="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Figur</span></button><button data-v="title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2.5"/><path d="M6 15.5h12M6 19.5h8"/></svg><span>Titel</span></button></div>
   </div>
 
   <div class="sub-p on" id="sub-look">
-    <div class="card"><div class="lbl">Farbe</div>
+    <div class="card"><div class="lbl">Farben</div>
       <div id="paperRow"><div class="dots" id="segPaper"></div></div>
       <div class="palv" id="palView"></div>
       <div class="row2" style="margin-top:10px">
@@ -284,9 +297,20 @@ details.card[open] summary{margin-bottom:12px}
       <label class="tg"><span>Effekt-Animationen (Feuer, Blitze …)</span><input type="checkbox" id="tFxA"><i></i></label>
       <label class="tg"><span>Szenen in Instrumental-Parts</span><input type="checkbox" id="tInter"><i></i></label>
     </div>
-    <div class="card"><div class="lbl">Animation</div>
+  </div>
+
+  <div class="sub-p" id="sub-text">
+    <div class="card"><div class="lbl">Text-Animation</div>
       <div class="seg" id="segEnergy"><button data-v="0.6">Ruhig</button><button data-v="1">Normal</button><button data-v="1.5">Wild</button></div>
+      <p class="hint">Ruhig = weiches Einblenden, Wild = schnelle Einflüge und Punches.</p>
+      <label class="tg" style="margin-top:6px"><span>Großbuchstaben</span><input type="checkbox" id="tUpper"><i></i></label>
+      <div class="lbl" style="margin-top:14px"><span>Beat-Reaktion</span><span id="reactV"></span></div>
+      <input type="range" id="inReact" min="0" max="100" step="5">
     </div>
+    <details class="card pro"><summary>Zeilen einzeln anpassen</summary>
+    <p class="hint" style="margin:0 2px 12px">Wort antippen = Hauptwort (groß, eigene Schrift). 👁 zeigt die Zeile in der Vorschau, 🎲 würfelt eine neue Variante.</p>
+    <div id="lineEd"></div>
+  </details>
   </div>
 
   <div class="sub-p" id="sub-dir">
@@ -305,10 +329,6 @@ details.card[open] summary{margin-bottom:12px}
       <div id="dirLocks"></div>
       <div class="row2" style="margin-top:12px"><button class="btn sm" id="btnDirDice">Regie neu würfeln</button><button class="btn sm" id="btnDirReset">Zurücksetzen</button></div>
     </details>
-    <details class="card pro"><summary>Zeilen einzeln anpassen</summary>
-    <p class="hint" style="margin:0 2px 12px">Wort antippen = Hauptwort (groß, eigene Schrift). 👁 zeigt die Zeile in der Vorschau, 🎲 würfelt eine neue Variante.</p>
-    <div id="lineEd"></div>
-  </details>
   </div>
   <div class="sub-p" id="sub-img">
     <div class="card"><div class="lbl">Hintergrund-Bild pro …</div>
@@ -330,11 +350,6 @@ details.card[open] summary{margin-bottom:12px}
       <label class="tg"><span>Bilder räumlich bewegen</span><input type="checkbox" id="tDepth"><i></i></label>
       <button class="btn pri sm" id="btnDepth" style="margin-top:8px">🧊 Tiefe für alle Bilder berechnen</button>
       <p class="hint">Eine KI schätzt, was im Bild vorne und hinten ist. Dadurch bewegt sich der Vordergrund stärker als der Hintergrund. Läuft auf dem iPhone, lädt einmalig ca. 27 MB.</p>
-    </div>
-    <div class="card"><div class="lbl"><span>Pollinations-Key (optional)</span><span id="keyStat"></span></div>
-      <input type="text" id="inKey" placeholder="pk_…  (leer = Gratis-Modus)" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <p class="hint">Mit Key erzeugt HOOK 4 Bilder gleichzeitig in wenigen Sekunden, ohne Logo. Ohne Key: ca. 1 Bild pro 45 s plus AI Horde.</p>
-      <a class="btn sm" href="https://enter.pollinations.ai" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none;display:flex;justify-content:center">Gratis-Key holen</a>
     </div>
     <input type="file" id="fImg" accept="image/*" hidden>
   </div>
@@ -395,11 +410,6 @@ details.card[open] summary{margin-bottom:12px}
         <label class="tg"><span>Fortschritt<small>Feine Leiste oben, ein Abschnitt pro Songteil</small></span><input type="checkbox" id="tProg"><i></i></label>
       </div>
       <button class="btn sm" id="btnIntro" style="margin-top:12px">▶ Anfang ansehen</button>
-    </div>
-    <div class="card pro"><div class="lbl">Schrift &amp; Takt</div>
-      <label class="tg"><span>Großbuchstaben</span><input type="checkbox" id="tUpper"><i></i></label>
-      <div class="lbl" style="margin-top:16px"><span>Beat-Reaktion</span><span id="reactV"></span></div>
-      <input type="range" id="inReact" min="0" max="100" step="5">
     </div>
   </div>
   <div class="card" style="margin-top:6px"><label class="tg"><span>Profi-Einstellungen anzeigen</span><input type="checkbox" id="tPro"><i></i></label>
@@ -488,7 +498,7 @@ details.card[open] summary{margin-bottom:12px}
 
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '3.6'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
+const HOOK_VER = '3.7'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -2632,7 +2642,7 @@ function drawFigure(L, t, R){
 // --- typo modes
 /* --- director */
 const PERSP = [['classic', 'Klassisch'], ['punch', 'Punch (bildfüllend)'], ['tunnel', '3D-Tunnel'], ['orbit', '3D-Kamera um Text'], ['floor', 'Text auf dem Boden'], ['wall', 'Text an der Wand'], ['split', 'Split-Screen'],
-  ['editorial', 'Magazin-Raster'], ['film', 'Filmstreifen'], ['polaroid', 'Polaroid-Stapel'], ['fall', 'Fallende Wörter'], ['cyl', 'Wort-Zylinder'], ['ticker', 'Laufschrift'], ['zoomw', 'Wort-Zoom'],
+  ['editorial', 'Magazin-Raster'], ['film', 'Filmstreifen'], ['polaroid', 'Polaroid-Stapel'], ['fall', 'Fallende Wörter'], ['cyl', 'Wort-Rad'], ['ticker', 'Laufschrift'], ['zoomw', 'Wort-Zoom'],
   ['mask', 'Bild in den Buchstaben'], ['mirror', 'Spiegelung'], ['kaleido', 'Kaleidoskop'], ['slices', 'Glitch-Slices'], ['flythru', 'Flug durchs Wort']];
 const NEEDIMG = ['editorial', 'film', 'polaroid', 'mask', 'mirror', 'kaleido'];
 const LOOKS = [['letterbox', 'Kino-Balken'], ['leak', 'Lichtlecks'], ['grain', 'Filmkorn'], ['double', 'Doppelbelichtung']];
@@ -2660,7 +2670,7 @@ function dirPlan(L){
     const cat = secCat(a.sec), ci = { verse: 0, pre: 1, bridge: 1, chorus: 2, drop: 3 }[cat]; const forced = S.dirSec[cat];
     let m = 'classic';
     if (lowLayout()) m = 'classic';
-    else if (forced && forced !== 'auto') m = forced;
+    else if (forced && forced !== 'auto' && (hasImg || NEEDIMG.indexOf(forced) < 0)) m = forced;
     else {
       let e = anaEnergy(a.start, a.end); if (e == null) e = [0.3, 0.5, 0.75, 0.9][ci];
       const ws = allowed.map(mm => { let w = BASEW[mm][ci] * (pr.w[mm] != null ? pr.w[mm] : 1);
@@ -2792,8 +2802,8 @@ function drawSplit(a, sc, t, R, v, comic){
   ctx.restore();
 }
 /* --- v3.1 scenes */
-function bgImgList(){ const out = []; for (const k in imgs){ if (k === 'avatar') continue; const e = imgs[k]; if (e && e.img) out.push({ img: e.img, k: k }); } if (coverImg && !out.length) out.push({ img: coverImg, k: 'cover' }); return out; }
-function curBgImg(t){ const bk = bgState(getTimeline(), t).key; const img = bk === 'cover' ? coverImg : (imgs[bk] && imgs[bk].img); if (img) return { img: img, k: bk }; const l = bgImgList(); return l[0] || null; }
+function bgImgList(){ if (S.imgMode === 'off') return []; if (S.imgMode === 'cover') return coverImg ? [{ img: coverImg, k: 'cover' }] : []; const out = []; for (const k in imgs){ if (k === 'avatar') continue; const e = imgs[k]; if (e && e.img) out.push({ img: e.img, k: k }); } if (coverImg && !out.length) out.push({ img: coverImg, k: 'cover' }); return out; }
+function curBgImg(t){ if (S.imgMode === 'off') return null; const bk = bgState(getTimeline(), t).key; const img = bk === 'cover' ? coverImg : (imgs[bk] && imgs[bk].img); if (img) return { img: img, k: bk }; const l = bgImgList(); return l[0] || null; }
 function nthImg(n){ const l = bgImgList(); return l.length ? l[((n % l.length) + l.length) % l.length] : null; }
 function drawCover(c, im, x, y, w, h, zoom, fx, fy){
   const img = im.img; const iw = img.naturalWidth || img.width, ih = (img.naturalHeight || img.height) * (isAnon(im.k) ? 0.9 : 1);
@@ -2869,14 +2879,17 @@ function drawFall(a, sc, t, R, v){
     ctx.save(); ctx.translate(p2[0], y); ctx.rotate(r0 * 1.2 * (1 - q) + r0 * 0.12 + out * r0 * 3); wordDraw(a.words[it.j], 0, 0, lp.T.size * lp.fs, it.j === sc.keyIdx, Math.min(1, q * 1.4)); ctx.restore(); }); ghostB = null;
 }
 function drawCyl(a, sc, t, R){
-  const lq = lifeQ(a, t); if (lq.out >= 1) return; const n = a.words.length; let cur = 0;
-  for (let j = 0; j < n; j++){ if (wtOf(a, j) <= t){ const nx = j + 1 < n ? wtOf(a, j + 1) : wtOf(a, j) + 0.5; cur = j + easeInOut(clamp((t - wtOf(a, j)) / Math.max(0.1, nx - wtOf(a, j)) * 1.3)) * (j + 1 < n ? 1 : 0); } }
-  const pl = pk(); const Rr = 430, st = 0.62; ctx.save(); ctx.globalAlpha = 1 - lq.out;
-  ctx.strokeStyle = rgba(pal(0), 0.5); ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(540, 760, Rr, 70, 0, 0, 6.283); ctx.stroke(); ctx.beginPath(); ctx.ellipse(540, 1040, Rr, 70, 0, 0, 6.283); ctx.stroke();
-  const order = a.words.map((w, j) => j).sort((x, y) => Math.cos((y - cur) * st) - Math.cos((x - cur) * st));
-  order.forEach(j => { const ang = (j - cur) * st; const cz = Math.cos(ang); if (cz < 0.06) return; const x = 540 + Math.sin(ang) * Rr; const sz = fitFont(a.words[j], q2 => fnt(pl.sets[0].key, q2), 760, 220, 50);
-    ctx.save(); ctx.globalAlpha *= Math.pow(cz, 1.4) * (wtOf(a, j) <= t + 0.05 ? 1 : 0.35); ctx.translate(x, 900); ctx.scale(cz, 1); wordDraw(a.words[j], 0, 0, sz, j === sc.keyIdx || Math.abs(j - cur) < 0.5); ctx.restore(); });
-  ctx.restore();
+  const lq = lifeQ(a, t); if (lq.out >= 1) return; const n = a.words.length; let cur = -1;
+  for (let j = 0; j < n; j++){ if (wtOf(a, j) <= t) cur = j - 1 + easeOutBack(clamp((t - wtOf(a, j)) / 0.34)); }
+  const pl = pk(); const Rr = 520, st = 0.5; const dark = pl.light && !bgIsImage;
+  ctx.save(); ctx.globalAlpha = (1 - lq.out) * Math.min(1, lq.inQ * 1.4);
+  const bandA = 0.5 * (1 - lq.out); { const bg = ctx.createLinearGradient(0, 600, 0, 1200); const bc = dark ? pl.ink : '#000000', ba = dark ? 0.07 : 0.34; bg.addColorStop(0, rgba(bc, 0)); bg.addColorStop(0.5, rgba(bc, ba)); bg.addColorStop(1, rgba(bc, 0)); ctx.fillStyle = bg; ctx.fillRect(0, 600, W, 600); }
+  ctx.strokeStyle = rgba(pal(0), bandA); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(120, 750); ctx.lineTo(960, 750); ctx.moveTo(120, 1050); ctx.lineTo(960, 1050); ctx.stroke();
+  for (let j = 0; j < n; j++){ const ang = (j - cur) * st; if (Math.abs(ang) > 1.42) continue; const cz = Math.cos(ang); const y = 900 + Math.sin(ang) * Rr;
+    const sz = fitFont(a.words[j], q2 => fnt(pl.sets[0].key, q2), 840, 230, 50); const sung = wtOf(a, j) <= t + 0.03; const centre = Math.abs(j - cur) < 0.5;
+    ctx.save(); ctx.globalAlpha *= Math.pow(cz, 2.2) * (centre ? 1 : sung ? 0.55 : 0.32); ctx.translate(540, y); ctx.scale(0.86 + 0.14 * cz, cz); if (!centre) ghostB = null;
+    wordDraw(a.words[j], 0, 0, sz * (centre ? 1 : 0.82), j === sc.keyIdx && sung, 1); ctx.restore(); }
+  ghostB = null; ctx.restore();
 }
 function drawTicker(a, sc, t, R){
   const lq = lifeQ(a, t); if (lq.out >= 1) return; const pl = pk(); const dark = pl.light && !bgIsImage; const col = dark ? pl.ink : '#ffffff';
@@ -2974,7 +2987,7 @@ function drawLineDir(a, t, R){
   if (clipped) ctx.restore();
 }
 function drawLineDirInner(a, sc, t, R, pln){
-  if (pln.fx === 'ramp' && !/split|comic|punch|editorial|film|polaroid|ticker|slices|mask|kaleido|mirror/.test(pln.m)){ const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.16; drawLineMode(a, sc, t - 0.22, R, pln); ctx.globalAlpha = a0 * 0.3; drawLineMode(a, sc, t - 0.11, R, pln); ctx.globalAlpha = a0; }
+  if (pln.fx === 'ramp' && /^(classic|orbit|tunnel|floor|wall)$/.test(pln.m)){ const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.16; drawLineMode(a, sc, t - 0.22, R, pln); ctx.globalAlpha = a0 * 0.3; drawLineMode(a, sc, t - 0.11, R, pln); ctx.globalAlpha = a0; }
   drawLineMode(a, sc, t, R, pln);
 }
 function activeLine(L, t){ let r = null; for (const a of L){ if (t >= a.start - 0.05 && t <= a.end + 0.2) r = a; } return r; }
@@ -3393,9 +3406,9 @@ function switchTab(name){
   window.scrollTo(0, 0); document.body.classList.remove('pvmini');
 }
 function renderSub(){
-  document.querySelectorAll('.sub-p').forEach(s => s.classList.toggle('on', s.id === 'sub-' + curSub)); setSeg('segSub', curSub);
+  document.querySelectorAll('.sub-p').forEach(s => s.classList.toggle('on', s.id === 'sub-' + curSub)); setSeg('segSub', curSub); document.body.classList.toggle('design-nopack', curSub !== 'look');
   scheduleThumbs();
-  if (curSub === 'img') renderImgGrid(); if (curSub === 'dir') renderLineEd(); if (curSub === 'avatar') renderAvatarUI();
+  if (curSub === 'img') renderImgGrid(); if (curSub === 'text') renderLineEd(); if (curSub === 'avatar') renderAvatarUI();
 }
 
 /* ================= Sync ================= */
