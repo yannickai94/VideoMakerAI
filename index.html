@@ -196,7 +196,7 @@ details.card[open] summary{margin-bottom:12px}
 </style>
 </head>
 <body>
-<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 4.1</div></header>
+<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 4.2</div></header>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="navgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A8FF"/><stop offset="1" stop-color="#4FD8FF"/></linearGradient></defs></svg>
 
 <main>
@@ -528,7 +528,7 @@ details.card[open] summary{margin-bottom:12px}
 
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '4.1'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
+const HOOK_VER = '4.2'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -3012,10 +3012,10 @@ function drawOrbit(a, sc, t, R, v){
     ctx.restore(); drawPlane(tex, 540, 900, z, ang, 'y', 0, 1 - lq.out); }
 }
 function drawFloor(a, sc, t, R, v){
-  const tex = lineTex(a, sc, t, false), lq = lifeQ(a, t); if (lq.out >= 1) return; const fs = Math.min(1.15, 1100 / tex.width);
-  const cy = 1330 + 150 * easeInOut(lq.d) + lq.out * 300, z = fs * (1.15 + 0.3 * easeInOut(lq.d)) * (0.6 + 0.4 * lq.inQ);
+  const tex = lineTex(a, sc, t, false), lq = lifeQ(a, t); if (lq.out >= 1) return; const fs = Math.min(1, 880 / tex.width);
+  const cy = 1120 + 80 * easeInOut(lq.d) + lq.out * 160, z = fs * (1.0 + 0.14 * easeInOut(lq.d)) * (0.6 + 0.4 * lq.inQ);
   ctx.save(); ctx.globalAlpha = 0.35 * (1 - lq.out); const g = ctx.createRadialGradient(540, cy, 0, 540, cy, 520); g.addColorStop(0, rgba(pal(0), 0.55)); g.addColorStop(1, rgba(pal(0), 0)); ctx.fillStyle = g; ctx.fillRect(0, cy - 520, W, 1040); ctx.restore();
-  drawPlane(tex, 540, cy, z, -0.92 - (1 - lq.inQ) * 0.3, 'x', (v % 2 ? 1 : -1) * 0.04, 1 - lq.out);
+  drawPlane(tex, 540, cy, z, -0.86 - (1 - lq.inQ) * 0.3, 'x', (v % 2 ? 1 : -1) * 0.04, 1 - lq.out);
 }
 function drawWall(a, sc, t, R, v){
   const tex = lineTex(a, sc, t, true), lq = lifeQ(a, t); if (lq.out >= 1) return; const left = v % 2 === 0; const fs = Math.min(1, 1000 / tex.width);
@@ -3815,7 +3815,8 @@ let rec = null, chunks = [], exporting = false, cancelled = false, wakeLock = nu
 async function startExport(){
   if (!audioURL || !audioReady) return toast('Erst einen Song laden (Tab 01)');
   if (S.exQ !== 'rt' && !(S.useVid && vidReady)){ if (genRunning) return toast('Bitte warten, bis die Bilder fertig sind'); const r0 = getRange(); if (r0[1] - r0[0] < 1) return toast('Bereich zu kurz');
-    const ok = await offSupported(); if (ok){ try { await runOffline([{ a: r0[0], b: r0[1], tag: r0[1] - r0[0] < duration - 1 ? 'clip' : '' }]); } catch (e) { offEnd(); logErr('export', String(e && e.message || e)); toast('Export fehlgeschlagen – nutze Echtzeit'); } return; }
+    const ok = await offSupported() && !offBad; if (ok){ try { await runOffline([{ a: r0[0], b: r0[1], tag: r0[1] - r0[0] < duration - 1 ? 'clip' : '' }]); return; } catch (e) { offEnd(); logErr('export', String(e && e.message || e)); toast('Bild-für-Bild ging nicht – starte Echtzeit-Aufnahme'); await new Promise(r => setTimeout(r, 1200)); } }
+    else
     toast('Bild-für-Bild-Export nicht verfügbar – Echtzeit-Aufnahme'); }
   if (!window.MediaRecorder || !cv.captureStream) return toast('Videoaufnahme wird hier nicht unterstützt');
   if (genRunning) return toast('Bitte warten, bis die Bilder fertig sind');
@@ -3878,7 +3879,7 @@ async function shareRes(){ if (results.length > 1) return shareAll(); if (resFil
 
 
 /* ================= Bild-für-Bild-Export (WebCodecs) ================= */
-let offExp = false, offCancel = false, MuxLib = null;
+let offExp = false, offCancel = false, MuxLib = null, offBad = false, offVerified = false;
 async function offSupported(){
   if (typeof VideoEncoder === 'undefined' || typeof AudioEncoder === 'undefined' || typeof VideoFrame === 'undefined') return false;
   try { const a = await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 }); if (!a.supported) return false; } catch (e) { return false; }
@@ -3914,14 +3915,22 @@ async function renderJob(j, dec, prog){
   let encErr = null;
   const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
   ve.configure({ codec: codec, width: Wv, height: Hv, bitrate: fps === 60 ? 11e6 : 8e6, framerate: fps, latencyMode: 'quality', avc: { format: 'avc' } });
-  const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => { encErr = e; } });
-  ae.configure({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 });
+  let aBytes = 0, aFirst = true; const ASC = new Uint8Array([0x11, 0x90]);
+  const ae = new AudioEncoder({ output: (c, m) => { aBytes += c.byteLength;
+      if (aFirst){ aFirst = false; const dc = (m && m.decoderConfig) || {}; const desc = dc.description && dc.description.byteLength ? dc.description : ASC;
+        m = { decoderConfig: { codec: 'mp4a.40.2', sampleRate: dc.sampleRate || 48000, numberOfChannels: dc.numberOfChannels || 2, description: desc } }; }
+      muxer.addAudioChunk(c, m); }, error: e => { encErr = e; } });
+  const acfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 }; try { const sp = await AudioEncoder.isConfigSupported(Object.assign({ aac: { format: 'aac' } }, acfg)); if (sp.supported) acfg.aac = { format: 'aac' }; } catch (e) {}
+  ae.configure(acfg);
   // Audio
   const sr = dec.sampleRate, ch0 = dec.getChannelData(0), ch1 = dec.numberOfChannels > 1 ? dec.getChannelData(1) : ch0;
   const s0 = Math.floor(j.a * sr), s1 = Math.min(dec.length, Math.floor(j.b * sr)), N = s1 - s0, fin = j.a > 0.5, fout = j.b < duration - 0.5, BL = 1024;
+  if (sr !== 48000) throw new Error('Audio-Rate ' + sr);
   for (let o = 0; o < N; o += BL){ const n = Math.min(BL, N - o); const buf = new Float32Array(n * 2);
     for (let i = 0; i < n; i++){ const ti = (o + i) / sr; let g = 1; if (fin) g *= Math.min(1, ti / 0.5); if (fout) g *= Math.min(1, ((N - o - i) / sr) / 0.7); buf[i] = ch0[s0 + o + i] * g; buf[n + i] = ch1[s0 + o + i] * g; }
-    const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o / sr * 1e6), data: buf }); ae.encode(ad); ad.close(); }
+    const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o / sr * 1e6), data: buf }); ae.encode(ad); ad.close();
+    if (ae.encodeQueueSize > 64) await new Promise(r => setTimeout(r, 2)); }
+  await ae.flush(); if (!aBytes) throw new Error('Kein Ton vom Audio-Encoder');
   // Video
   const nF = Math.ceil((j.b - j.a) * fps); let acc = null, ax = null; if (mb > 1){ acc = mkC(Wv, Hv); ax = acc.getContext('2d'); }
   const t0 = performance.now(); bassS = bassSlow = pulse = hat = hatS = hatSlow = 0;
@@ -3937,9 +3946,12 @@ async function renderJob(j, dec, prog){
       prog(fmt(t - j.a) + ' / ' + fmt(j.b - j.a) + (f > 30 ? ' · noch ca. ' + fmtRest(rest) : '') + '\nDisplay an lassen · App nicht verlassen', fr); await new Promise(r => setTimeout(r, 0)); }
   }
   vTime = null;
-  await ve.flush(); await ae.flush(); try { ve.close(); ae.close(); } catch (e) {}
+  await ve.flush(); try { ve.close(); ae.close(); } catch (e) {}
   if (encErr) throw encErr; if (offCancel) return null;
   muxer.finalize(); const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+  if (!offVerified){ prog('Prüfe Ton …', 1); let rms = -1; try { const chk = await decodeOff(await blob.arrayBuffer(), 8000); const d0 = chk.getChannelData(0); let acc = 0, cnt = 0; for (let i = 0; i < d0.length; i += 7){ acc += d0[i] * d0[i]; cnt++; } rms = Math.sqrt(acc / Math.max(1, cnt)); } catch (e) { rms = -1; }
+  let srcR = 0; { let acc = 0, cnt = 0; for (let i = s0; i < s1; i += 97){ acc += ch0[i] * ch0[i]; cnt++; } srcR = Math.sqrt(acc / Math.max(1, cnt)); }
+  if (srcR > 0.003 && rms < srcR * 0.1){ offBad = true; throw new Error('Tonspur leer (' + (rms < 0 ? 'nicht lesbar' : rms.toFixed(4)) + ')'); } offVerified = true; }
   const base = (P.title || 'hook').toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '-').replace(/^-|-$/g, '') || 'hook';
   const fmtTag = S.platform === 'youtube' ? '-16x9' : S.platform === 'square' ? '-1x1' : '';
   return { blob: blob, name: base + fmtTag + (j.tag ? '-' + j.tag : '') + (S.exQ === '60' ? '-60fps' : '') + '.mp4' };
@@ -3966,7 +3978,7 @@ async function makeThumb(){
 async function exportPack(){
   if (!audioURL || !audioReady) return toast('Erst einen Song laden (Tab 01)'); if (!getTimeline().length) return toast('Erst Lyrics timen (Tab 02)'); if (genRunning) return toast('Bitte warten, bis die Bilder fertig sind');
   if (S.useVid && vidReady) return toast('Mit Lipsync-Video bitte einzeln in Echtzeit exportieren');
-  if (!(await offSupported())) return toast('Export-Paket braucht iOS 26 / aktuellen Browser');
+  if (!(await offSupported()) || offBad) return toast(offBad ? 'Bild-für-Bild-Export hatte keinen Ton – bitte einzeln mit Echtzeit exportieren' : 'Export-Paket braucht iOS 26 / aktuellen Browser');
   const len = Math.min(S.clipLen || 30, 60); await findHooks(); const hb = document.querySelector('#hookList .hk'); let st = hb ? +hb.dataset.st : Math.max(0, thumbTime() - 2);
   st = Math.max(0, Math.min(st, (duration || len) - len));
   const base = (P.title || 'hook').toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '-').replace(/^-|-$/g, '') || 'hook';
