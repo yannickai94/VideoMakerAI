@@ -223,7 +223,7 @@ nav{background:rgba(40,41,44,.62)!important;border:.5px solid rgba(255,255,255,.
 </style>
 </head>
 <body>
-<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 5.1</div></header>
+<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 5.2</div></header>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="navgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A8FF"/><stop offset="1" stop-color="#4FD8FF"/></linearGradient></defs></svg>
 
 <main>
@@ -610,7 +610,7 @@ nav{background:rgba(40,41,44,.62)!important;border:.5px solid rgba(255,255,255,.
 
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '5.1'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
+const HOOK_VER = '5.2'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -1635,7 +1635,7 @@ async function asrWords(st){
   for (let wi = 0; wi < nWin; wi++){ const o = wi * STEP; const a0 = Math.floor(o * SR), a1 = Math.min(pcm.length, Math.floor((o + WIN) * SR)); if (a1 - a0 < SR) break;
     const sl = new Float32Array(a1 - a0); sl.set(pcm.subarray(a0, a1));
     const tr = loadTracker(m => st(m), null);
-    const r = await ai({ cmd: 'asr', audio: sl, lang: lang, model: 'onnx-community/whisper-small_timestamped' }, d => { if (d.type === 'load') tr(d); else if (d.type === 'status') st('Höre zu … ' + Math.round(wi / nWin * 100) + ' %'); });
+    const r = await ai({ cmd: 'asr', audio: sl, lang: lang, model: 'onnx-community/whisper-base_timestamped' }, d => { if (d.type === 'load') tr(d); else if (d.type === 'status') st('Höre zu … ' + Math.round(wi / nWin * 100) + ' %'); });
     const last = wi === nWin - 1 || o + WIN >= dur;
     (r.chunks || []).forEach(c => { const s0 = c[1], e0 = c[2] != null ? c[2] : s0 + 0.3; if (s0 == null) return; const mid = (s0 + e0) / 2; if ((wi > 0 && mid < 2) || (!last && mid >= WIN - 2)) return;
       const parts = String(c[0]).trim().split(/\s+/).filter(Boolean); parts.forEach((p, k) => { const ts = o + s0 + (e0 - s0) * k / parts.length; AW.push({ w: nWord(p), raw: p, t: ts, e: o + s0 + (e0 - s0) * (k + 1) / parts.length }); }); });
@@ -2407,7 +2407,7 @@ self.onmessage = async e => { const d = e.data;
       self.postMessage({ id: d.id, type: 'done', w: dp.width, h: dp.height, data: arr }, [arr.buffer]);
     }
     if (d.cmd === 'asr'){
-      const mdl = d.model || 'onnx-community/whisper-small_timestamped'; if (!asr || asrM !== mdl){ const L0 = await lib(); asr = await L0.pipeline('automatic-speech-recognition', mdl, { dtype: { encoder_model: 'fp32', decoder_model_merged: 'q8' }, device: 'wasm', progress_callback: prog(d.id) }); asrM = mdl; }
+      const mdl = d.model || 'onnx-community/whisper-base_timestamped'; if (!asr || asrM !== mdl){ const L0 = await lib(); asr = await L0.pipeline('automatic-speech-recognition', mdl, { dtype: { encoder_model: 'fp32', decoder_model_merged: 'q8' }, device: 'wasm', progress_callback: prog(d.id) }); asrM = mdl; }
       self.postMessage({ id: d.id, type: 'status', msg: 'run' });
       const out = await asr(d.audio, { language: d.lang, task: 'transcribe', return_timestamps: 'word' });
       const ch = (out.chunks || []).map(c => [c.text, c.timestamp[0], c.timestamp[1]]);
@@ -4710,7 +4710,7 @@ function bindUI(){
   $('btnExport').addEventListener('click', startExport);
   $('lookRow').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) applyLook(b.dataset.l); }); renderLooks();
   bindQS(); bindTLN(); bindAuto();
-  const gh = () => { $('groqHint').textContent = S.groqKey ? 'Mit Key: Whisper Large in der Cloud – versteht auch Gesang, dauert ca. 10–30 Sekunden. Dein Song wird dafür an Groq geschickt.' : 'Ohne Key: Whisper Small direkt auf dem iPhone. Lädt einmalig ca. 500 MB und braucht etwa 2–4× so lang wie der Song. Deutlich ungenauer als mit Key.'; };
+  const gh = () => { $('groqHint').textContent = S.groqKey ? 'Mit Key: Whisper Large in der Cloud – versteht auch Gesang, dauert ca. 10–30 Sekunden. Dein Song wird dafür an Groq geschickt.' : 'Ohne Key: Whisper direkt auf dem iPhone. Lädt einmalig ca. 140 MB und braucht etwa so lang wie der Song. Bei Gesang deutlich ungenauer als mit Key.'; };
   $('inGroq').value = S.groqKey || ''; gh(); $('inGroq').addEventListener('change', e => { S.groqKey = e.target.value.trim(); asrCache = null; save(); gh(); toast(S.groqKey ? 'Groq-Key gespeichert' : 'Groq-Key entfernt'); });
   const rtvUI = () => { $('rtvCard').style.display = S.pack === 'retrotv' ? '' : 'none'; setSeg('segRtv', S.rtvPal || 'classic'); }; rtvUI(); setInterval(rtvUI, 1200);
   bindSeg('segRtv', v => { S.rtvPal = v; setSeg('segRtv', v); save(); dirty = true; LOOPS.key = ''; });
