@@ -223,7 +223,7 @@ nav{background:rgba(40,41,44,.62)!important;border:.5px solid rgba(255,255,255,.
 </style>
 </head>
 <body>
-<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 5.0</div></header>
+<header><div class="htitle">HOOK</div><div class="hsub">Lyric Video Studio · 5.1</div></header>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="navgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A8FF"/><stop offset="1" stop-color="#4FD8FF"/></linearGradient></defs></svg>
 
 <main>
@@ -276,7 +276,10 @@ nav{background:rgba(40,41,44,.62)!important;border:.5px solid rgba(255,255,255,.
 <section class="tab" id="tab-sync">
   <div class="card"><div class="lbl">KI-Timing</div>
     <button class="btn pri" id="btnAiTime">Automatisch timen</button>
-    <p class="hint">Eine KI hört den Gesang, erkennt die Wörter und legt sie auf deine Lyrics. Lädt beim ersten Mal ca. 77 MB und braucht etwa so lange wie der Song. Unsichere Zeilen werden orange markiert, die korrigierst du per Tippen.</p>
+    <p class="hint">Eine KI hört den Gesang, erkennt die Wörter und legt sie auf deine Lyrics. Unsichere Zeilen werden orange markiert, die korrigierst du in der Timeline.</p>
+    <div class="lbl" style="margin-top:12px"><span>Groq-Key (empfohlen)</span><a class="hint" style="margin:0;color:var(--acc)" href="https://console.groq.com/keys" target="_blank" rel="noopener">Gratis-Key holen ↗</a></div>
+    <input type="text" id="inGroq" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="hint" id="groqHint"></p>
     <span id="aiTimeStat" class="hint mono"></span>
   </div>
   <div class="card"><div class="lbl"><span>Timeline</span><span class="hint" style="margin:0">Block ziehen = Zeile verschieben</span></div>
@@ -556,6 +559,7 @@ nav{background:rgba(40,41,44,.62)!important;border:.5px solid rgba(255,255,255,.
       <button class="btn ghost" id="qsNoLyr" style="margin-top:10px">Keine Lyrics zur Hand – KI hört mit</button></div>
     <div class="qsp" data-s="3"><h2>Timing</h2><p>Die KI hört den Gesang und setzt jede Zeile auf den Einsatz.</p>
       <div class="qsring"><i id="qsBar"></i></div><p class="mono" id="qsStat">Startet …</p>
+      <p class="hint" id="qsGroqTip"></p>
       <button class="btn ghost" id="qsSkip">Überspringen – ich time selbst</button></div>
     <div class="qsp" data-s="4"><h2>Look</h2><p id="qsAutoP">Live-Vorschau mit deinem Song.</p><div class="lkrow" id="qsLooks"></div></div>
     <div class="qsp" data-s="5"><h2>Fertig machen</h2>
@@ -606,7 +610,7 @@ nav{background:rgba(40,41,44,.62)!important;border:.5px solid rgba(255,255,255,.
 
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '5.0'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
+const HOOK_VER = '5.1'; let logBuf = []; const logSeen = new Set(); let logCtx = '';
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -762,7 +766,7 @@ const DEF = { pack:'paper', palShift:0, energy:1, emojis:false, doodles:false, u
   shift:-0.15, range:'full', clipStart:0, clipLen:30, seed:0, genre:'pop', imgMode:'section', endpoint:DEF_EP,
   apiKey:'', avatar:false, avDesc:'', mouthX:0.5, mouthY:0.38, mouthW:0.1, mouthAmt:0.8, avZoom:1.3, mouthAng:0, chinH:0, paperSet:0,
   fxPart:true, fxFloat:true, fxViz:true, fxDepth:true, mimic:true, eyes:null, asrLang:'german', asrModel:'base',
-  useVid:false, vidStart:0, platform:'reels', safe:true, typo:'auto', pro:false, autoW:true, av3Id:'brunette', avCol:{}, living:true, figure:false, dirPreset:'auto', dirSeed:0, dirSec:{}, dirLock:[], dirCut:1, dirCam:1, dirInt:1, v31:true, fxAnim:true, fxInter:true, omoji:false, avMode:'soft', vox:true, drama:true, legible:true, live25:true, story:true, storyHero:'', wx:true, exQ:'30', rtvPal:'classic', auto:true, mood:'auto', autoSeed:0, autoImg:true, fine:false, adv:{ on:false, day:0, album:'', rel:'' } };
+  useVid:false, vidStart:0, platform:'reels', safe:true, typo:'auto', pro:false, autoW:true, av3Id:'brunette', avCol:{}, living:true, figure:false, dirPreset:'auto', dirSeed:0, dirSec:{}, dirLock:[], dirCut:1, dirCam:1, dirInt:1, v31:true, fxAnim:true, fxInter:true, omoji:false, avMode:'soft', vox:true, drama:true, legible:true, live25:true, story:true, storyHero:'', wx:true, exQ:'30', rtvPal:'classic', groqKey:'', auto:true, mood:'auto', autoSeed:0, autoImg:true, fine:false, adv:{ on:false, day:0, album:'', rel:'' } };
 let S = Object.assign({}, DEF); S.adv = Object.assign({}, DEF.adv);
 let P = { title:'', artist:'', lyricsRaw:'', audioName:'', secs:[], prompts:{}, seeds:{}, ai:{} };
 let lines = [];
@@ -1509,7 +1513,7 @@ function qsGo(n){ qsS = Math.max(1, Math.min(5, n)); document.querySelectorAll('
   $('qsDots').innerHTML = [1, 2, 3, 4, 5].map(i => '<i class="' + (i === qsS ? 'on' : i < qsS ? 'done' : '') + '"></i>').join('');
   $('qsBack').style.visibility = qsS > 1 ? '' : 'hidden'; $('qsNext').style.display = qsS === 5 ? 'none' : ''; $('qsNext').textContent = qsS === 3 ? 'Weiter' : 'Weiter';
   if (qsS === 3) qsTiming(); if (qsS === 4){ S.auto = true; applyAuto(true); const lk0 = LOOKSETS.find(l => l[0] === S.lookSet); $('qsAutoP').textContent = (lk0 ? 'Auto empfiehlt: ' + lk0[1] + '. ' : '') + (S._why || '') + ' – oder wähle selbst.'; document.querySelectorAll('#qsLooks .lkc').forEach(b => b.classList.toggle('lsel', b.dataset.l === S.lookSet)); scheduleLoops(); } if (qsS === 5){ const lk = LOOKSETS.find(l => l[0] === S.lookSet); $('qsImg').checked = !!(lk && lk[3].imgMode !== 'off'); } }
-async function qsTiming(){ const L = getTimeline(); clearInterval(qsTimer);
+async function qsTiming(){ const L = getTimeline(); clearInterval(qsTimer); $('qsGroqTip').textContent = S.groqKey ? 'Mit Whisper Large (Groq).' : 'Tipp: Mit einem kostenlosen Groq-Key (Tab Sync → KI-Timing) erkennt HOOK Gesang deutlich besser.';
   qsTimer = setInterval(() => { const m = $('aiTimeStat').textContent || 'Startet …'; $('qsStat').textContent = m; const pc = /(\d+) ?%/.exec(m); $('qsBar').style.width = (pc ? Math.max(4, +pc[1]) : aiTiming ? 8 : 100) + '%'; }, 300);
   if (L.length && lines.every(l => l.t != null) && !qsTiming.force){ $('aiTimeStat').textContent = 'Timing ist schon fertig ✓'; return; }
   if (aiTiming) return; $('qsNext').disabled = true; const ok = qsTiming.noLyr ? await aiLyrics() : await aiTime(true); qsTiming.noLyr = false; qsTiming.force = false; $('qsNext').disabled = false;
@@ -1600,7 +1604,8 @@ function bindAuto(){
 const nWord = w => String(w).toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
 function levSim(a, b){ if (!a || !b) return 0; if (a === b) return 1; const m = a.length, n = b.length; let pr = new Array(n + 1), cu = new Array(n + 1); for (let j = 0; j <= n; j++) pr[j] = j;
   for (let i = 1; i <= m; i++){ cu[0] = i; for (let j = 1; j <= n; j++) cu[j] = Math.min(pr[j] + 1, cu[j - 1] + 1, pr[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); const tmp = pr; pr = cu; cu = tmp; } return 1 - pr[n] / Math.max(m, n); }
-function guessLang(){ const tx = ' ' + lines.map(l => l.text).join(' ').toLowerCase() + ' '; const de = (tx.match(/ (ich|und|die|der|das|nicht|du|wir|ist|mein|dein|mit|auf) /g) || []).length, en = (tx.match(/ (i|and|the|you|my|we|is|not|your|me|to|in) /g) || []).length; return de >= en ? 'german' : 'english'; }
+function guessLang(){ const DE = new Set('ich und der das nicht du wir ist mein dein mit auf ein eine zu es sie bin hab dich mich dir mir noch nur wie was wenn aber oder kein keine sind war hier jetzt immer nie mehr'.split(' ')), EN = new Set("i and the you my we is not your me to it of a on that i'm don't just be all can for with what when but or no are was here now always never more it's you're".split(' '));
+  let de = 0, en = 0; lines.forEach(l => String(l.text).toLowerCase().replace(/[^a-zäöüß' ]/g, ' ').split(/\s+/).forEach(w => { if (DE.has(w)) de++; if (EN.has(w)) en++; })); return de > en ? 'german' : 'english'; }
 let aiTiming = false;
 let asrCache = null;
 async function vocalBand(pcm){ try { const oc = new OfflineAudioContext(1, pcm.length, 16000); const b = oc.createBuffer(1, pcm.length, 16000); b.copyToChannel(pcm, 0); const src = oc.createBufferSource(); src.buffer = b;
@@ -1608,20 +1613,35 @@ async function vocalBand(pcm){ try { const oc = new OfflineAudioContext(1, pcm.l
     src.connect(hp); hp.connect(lp); lp.connect(pkf); pkf.connect(oc.destination); src.start(); const r = await oc.startRendering(); const d = new Float32Array(r.getChannelData(0)); let mx = 0; for (let i = 0; i < d.length; i += 3) mx = Math.max(mx, Math.abs(d[i])); if (mx > 0) for (let i = 0; i < d.length; i++) d[i] *= 0.9 / mx; return d; } catch (e) { return pcm; } }
 function activityCurve(pcm){ const hop = 800, n = Math.floor(pcm.length / hop); const e = new Float32Array(n); for (let i = 0; i < n; i++){ let q = 0; for (let k = 0; k < hop; k += 4){ const v = pcm[i * hop + k]; q += v * v; } e[i] = Math.log(1e-8 + q / (hop / 4)); }
   const srt = Array.from(e).sort((a, b) => a - b); const thr = srt[Math.floor(srt.length * 0.4)] + 0.35 * (srt[Math.floor(srt.length * 0.9)] - srt[Math.floor(srt.length * 0.4)]); const C = new Float32Array(n + 1); for (let i = 0; i < n; i++) C[i + 1] = C[i] + (e[i] > thr ? 0.05 : 0.004); return C; }
+function pcmWav(pcm, sr){ const n = pcm.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b); const ws = (o, s2) => { for (let i = 0; i < s2.length; i++) v.setUint8(o + i, s2.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++){ const x = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true); } return new Blob([b], { type: 'audio/wav' }); }
+async function groqWords(pcm, st){
+  st('Sende an Whisper Large (Groq) …'); const lang = lines.length ? guessLang() : null; const fd = new FormData(); fd.append('file', pcmWav(pcm, 16000), 'song.wav'); fd.append('model', 'whisper-large-v3'); fd.append('response_format', 'verbose_json'); fd.append('timestamp_granularities[]', 'word'); fd.append('timestamp_granularities[]', 'segment'); fd.append('temperature', '0');
+  if (lang) fd.append('language', lang === 'german' ? 'de' : 'en');
+  if (lines.length){ let pr = ''; for (const l of lines){ if ((pr + l.text).length > 700) break; pr += (pr ? ', ' : '') + l.text; } fd.append('prompt', pr); }
+  const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + S.groqKey.trim() }, body: fd });
+  if (!r.ok){ let m = ''; try { m = (await r.json()).error.message; } catch (e) {} if (r.status === 401) throw new Error('Groq-Key ungültig'); if (r.status === 429) throw new Error('Groq-Limit erreicht – in ein paar Minuten nochmal'); throw new Error('Groq ' + r.status + ' ' + m.slice(0, 60)); }
+  const j = await r.json(); const ws = j.words || []; st('Whisper Large: ' + ws.length + ' Wörter gehört');
+  return ws.map(w => ({ w: nWord(w.word), raw: String(w.word).trim(), t: +w.start, e: +w.end })).filter(w => w.w);
+}
 async function asrWords(st){
-  if (asrCache && asrCache.url === audioURL) return asrCache.AW;
+  if (asrCache && asrCache.url === audioURL && asrCache.src === (S.groqKey ? 'groq' : 'local')) return asrCache.AW;
+  if (S.groqKey && S.groqKey.trim().length > 20){ st('Lade Song …'); const pcm0 = await getPCM(); const band = await vocalBand(pcm0); let AWg;
+    try { AWg = await groqWords(pcm0, st); } catch (e) { if (/ungültig|Limit/.test(e.message)) throw e; st('Groq nicht erreichbar – nutze iPhone-Modell …'); AWg = null; }
+    if (AWg){ asrCache = { url: audioURL, src: 'groq', AW: AWg, pcm: pcm0, band: band, C: activityCurve(band) }; return AWg; } }
   st('Lade Song …'); const pcm0 = await getPCM(); st('Bereite Gesang auf …'); const pcm = await vocalBand(pcm0); const SR = 16000, dur = pcm.length / SR, WIN = 30, STEP = 26, lang = lines.length ? guessLang() : 'german'; const AW = [];
   const nWin = Math.max(1, Math.ceil(Math.max(0, dur - 4) / STEP));
   for (let wi = 0; wi < nWin; wi++){ const o = wi * STEP; const a0 = Math.floor(o * SR), a1 = Math.min(pcm.length, Math.floor((o + WIN) * SR)); if (a1 - a0 < SR) break;
     const sl = new Float32Array(a1 - a0); sl.set(pcm.subarray(a0, a1));
     const tr = loadTracker(m => st(m), null);
-    const r = await ai({ cmd: 'asr', audio: sl, lang: lang }, d => { if (d.type === 'load') tr(d); else if (d.type === 'status') st('Höre zu … ' + Math.round(wi / nWin * 100) + ' %'); });
+    const r = await ai({ cmd: 'asr', audio: sl, lang: lang, model: 'onnx-community/whisper-small_timestamped' }, d => { if (d.type === 'load') tr(d); else if (d.type === 'status') st('Höre zu … ' + Math.round(wi / nWin * 100) + ' %'); });
     const last = wi === nWin - 1 || o + WIN >= dur;
     (r.chunks || []).forEach(c => { const s0 = c[1], e0 = c[2] != null ? c[2] : s0 + 0.3; if (s0 == null) return; const mid = (s0 + e0) / 2; if ((wi > 0 && mid < 2) || (!last && mid >= WIN - 2)) return;
       const parts = String(c[0]).trim().split(/\s+/).filter(Boolean); parts.forEach((p, k) => { const ts = o + s0 + (e0 - s0) * k / parts.length; AW.push({ w: nWord(p), raw: p, t: ts, e: o + s0 + (e0 - s0) * (k + 1) / parts.length }); }); });
     st('Höre zu … ' + Math.round((wi + 1) / nWin * 100) + ' %'); }
   const AW2 = []; for (let i = 0; i < AW.length; i++){ const w = AW[i]; if (!w.w) continue; if (w.e - w.t > 3) w.e = w.t + 0.6; let run = 0; for (let k = AW2.length - 1; k >= 0 && AW2[k].w === w.w; k--) run++; if (run >= 3) continue; AW2.push(w); }
-  asrCache = { url: audioURL, AW: AW2, pcm: pcm0, band: pcm, C: activityCurve(pcm) }; return AW2;
+  asrCache = { url: audioURL, src: 'local', AW: AW2, pcm: pcm0, band: pcm, C: activityCurve(pcm) }; return AW2;
 }
 async function aiLyrics(){
   if (!audioURL || !audioReady) return toast('Erst einen Song laden'); const st = m => { $('aiTimeStat').textContent = m; };
@@ -1651,8 +1671,8 @@ async function aiTime(silent){
     for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++){ const sv = sim(LW[i - 1].w, AW[j - 1].w); const d = sc[ix(i - 1, j - 1)] + (sv >= 0.6 ? 1 + sv : -0.7);
       const u = sc[ix(i - 1, j)] + GAP, l = sc[ix(i, j - 1)] + GAP * 0.5; if (d >= u && d >= l){ sc[ix(i, j)] = d; tb[ix(i, j)] = 0; } else if (u >= l){ sc[ix(i, j)] = u; tb[ix(i, j)] = 1; } else { sc[ix(i, j)] = l; tb[ix(i, j)] = 2; } }
     let i = n, j = m, hit = 0; while (i > 0 && j > 0){ const b = tb[ix(i, j)]; if (b === 0){ if (sim(LW[i - 1].w, AW[j - 1].w) >= 0.6){ const A = AW[j - 1], est = 0.14 + 0.075 * Math.max(1, LW[i - 1].w.length); LW[i - 1].t = Math.max(A.t, A.e - est * 1.6); LW[i - 1].e = A.e; hit++; } i--; j--; } else if (b === 1) i--; else j--; }
-    try { const pk0 = vocalOnsets(asrCache.band); const ds = []; LW.forEach(x => { if (x.t == null) return; let best = null; for (const q of pk0){ const d = q.t - x.t; if (Math.abs(d) <= 0.35 && (best == null || Math.abs(d) < Math.abs(best))) best = d; } if (best != null) ds.push(best); });
-      if (ds.length >= 5){ ds.sort((a, b) => a - b); const med = clamp(ds[Math.floor(ds.length / 2)], -0.3, 0.3); if (Math.abs(med) > 0.04) LW.forEach(x => { if (x.t != null){ x.t += med; if (x.e != null) x.e += med; } }); } } catch (e) {}
+    try { const pk0 = vocalOnsets(asrCache.band); const ds = []; const firstOnly = LW.filter(x => x.t != null && x.j === 0).length >= 3; LW.forEach(x => { if (x.t == null || (firstOnly && x.j !== 0)) return; let best = null; for (const q of pk0){ const d = q.t - x.t; if (Math.abs(d) <= 0.35 && (best == null || Math.abs(d) < Math.abs(best))) best = d; } if (best != null) ds.push(best); });
+      if (ds.length >= (firstOnly ? 3 : 5)){ ds.sort((a, b) => a - b); const med = clamp(ds[Math.floor(ds.length / 2)], -0.3, 0.3); if (Math.abs(med) > 0.04) LW.forEach(x => { if (x.t != null){ x.t += med; if (x.e != null) x.e += med; } }); } } catch (e) {}
     const anc = []; LW.forEach((x, k) => { if (x.t != null) anc.push(k); }); if (anc.length < 2) throw new Error('Zu wenig Übereinstimmung mit den Lyrics');
     for (let k = 1; k < anc.length; k++){ if (LW[anc[k]].t <= LW[anc[k - 1]].t){ LW[anc[k]].t = null; } } const anc2 = []; LW.forEach((x, k) => { if (x.t != null) anc2.push(k); });
     const PW = 0.34; for (let k = 0; k < anc2[0]; k++) LW[k].t = Math.max(0, LW[anc2[0]].t - (anc2[0] - k) * PW);
@@ -2373,7 +2393,7 @@ function renderAvatarUI(){
 
 /* ================= Local AI (Depth) ================= */
 const AI_WORKER = `
-let T = null, depth = null, asr = null;
+let T = null, depth = null, asr = null, asrM = '';
 async function lib(){ if (!T){ T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3'); T.env.allowLocalModels = false; } return T; }
 const prog = id => p => { if (p.status === 'progress' && p.total) self.postMessage({ id, type: 'load', file: p.file, loaded: p.loaded, total: p.total }); };
 async function mk(task, model, id){ const L = await lib(); return await L.pipeline(task, model, { dtype: 'q8', device: 'wasm', progress_callback: prog(id) }); }
@@ -2387,7 +2407,7 @@ self.onmessage = async e => { const d = e.data;
       self.postMessage({ id: d.id, type: 'done', w: dp.width, h: dp.height, data: arr }, [arr.buffer]);
     }
     if (d.cmd === 'asr'){
-      if (!asr){ const L0 = await lib(); asr = await L0.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, device: 'wasm', progress_callback: prog(d.id) }); }
+      const mdl = d.model || 'onnx-community/whisper-small_timestamped'; if (!asr || asrM !== mdl){ const L0 = await lib(); asr = await L0.pipeline('automatic-speech-recognition', mdl, { dtype: { encoder_model: 'fp32', decoder_model_merged: 'q8' }, device: 'wasm', progress_callback: prog(d.id) }); asrM = mdl; }
       self.postMessage({ id: d.id, type: 'status', msg: 'run' });
       const out = await asr(d.audio, { language: d.lang, task: 'transcribe', return_timestamps: 'word' });
       const ch = (out.chunks || []).map(c => [c.text, c.timestamp[0], c.timestamp[1]]);
@@ -4690,6 +4710,8 @@ function bindUI(){
   $('btnExport').addEventListener('click', startExport);
   $('lookRow').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) applyLook(b.dataset.l); }); renderLooks();
   bindQS(); bindTLN(); bindAuto();
+  const gh = () => { $('groqHint').textContent = S.groqKey ? 'Mit Key: Whisper Large in der Cloud – versteht auch Gesang, dauert ca. 10–30 Sekunden. Dein Song wird dafür an Groq geschickt.' : 'Ohne Key: Whisper Small direkt auf dem iPhone. Lädt einmalig ca. 500 MB und braucht etwa 2–4× so lang wie der Song. Deutlich ungenauer als mit Key.'; };
+  $('inGroq').value = S.groqKey || ''; gh(); $('inGroq').addEventListener('change', e => { S.groqKey = e.target.value.trim(); asrCache = null; save(); gh(); toast(S.groqKey ? 'Groq-Key gespeichert' : 'Groq-Key entfernt'); });
   const rtvUI = () => { $('rtvCard').style.display = S.pack === 'retrotv' ? '' : 'none'; setSeg('segRtv', S.rtvPal || 'classic'); }; rtvUI(); setInterval(rtvUI, 1200);
   bindSeg('segRtv', v => { S.rtvPal = v; setSeg('segRtv', v); save(); dirty = true; LOOPS.key = ''; });
   $('btnMulti').addEventListener('click', () => { if (['section', 'line', 'main'].indexOf(S.imgMode) < 0){ S.imgMode = 'section'; save(); try { applyUI(); } catch (e) {} } $('fMulti').click(); });
