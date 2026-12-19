@@ -187,7 +187,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   <p class="sub" id="libSub"></p>
   <div class="chips" id="libChips"><button class="chip on" data-f="all">Alle</button><button class="chip" data-f="wip">In Arbeit</button><button class="chip" data-f="done">Fertig</button></div>
   <div class="grid" id="libGrid"></div>
-  <div class="empty hide" id="libEmpty"><b>Noch kein Song</b><p>Tippe auf „Neuer Song“: Song wählen, Lyrics einfügen – den Rest macht HOOK.</p></div>
+  <div class="empty hide" id="libEmpty"><b>Noch kein Song</b><p>Tippe auf „Neuer Song“.</p></div>
   <button class="fab" id="btnNew"><span style="font-size:21px;line-height:0">＋</span>Neuer Song</button>
 </section>
 
@@ -224,29 +224,28 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   <div class="row"><div><span id="audName">–</span><small id="audInfo"></small></div><button class="btn sm" id="btnAudio">Ersetzen</button></div>
   <div class="lbl">LYRICS</div>
   <textarea class="inp" id="inLyrics" placeholder="[Verse]&#10;Erste Zeile …&#10;&#10;[Chorus]&#10;…"></textarea>
-  <p class="hint">Abschnitte wie [Verse] oder [Chorus] helfen beim Look. Leerzeilen trennen Abschnitte.</p>
-  <button class="btn" id="btnLyrAI">Lyrics per KI aus dem Song hören</button>
+  <button class="btn" id="btnLyrAI">Lyrics per KI erkennen</button>
   <div class="lbl">COVER</div>
-  <div class="row"><div>Cover-Bild<small>Für Vorschaubild und Look „Fluss“</small></div><button class="btn sm" id="btnCover">Wählen</button></div>
+  <div class="row"><div>Cover-Bild</div><button class="btn sm" id="btnCover">Wählen</button></div>
 </div></div>
 
 <!-- ===== Schublade: Timing ===== -->
 <div class="dr" id="dr-timing"><div class="grab"></div><div class="in">
   <div id="tMain">
-    <div class="dh"><h3>Timing</h3><span class="badge" id="tSrc">KI</span></div>
+    <div class="dh"><h3>Timing</h3><span class="hide" id="tSrc"></span></div>
     <div class="stat"><span class="ring" id="tRing"><b id="tPct">–</b></span><p id="tStat"><b>Noch nicht getimt</b>Tippe auf „KI-Timing“</p></div>
     <canvas id="tlCv"></canvas>
     <div class="two"><button class="btn" id="btnAiTime">KI-Timing neu</button><button class="btn" id="btnTapAll">Alles selbst tippen</button></div>
     <p class="hint" id="aiStat"></p>
-    <div class="lbl">LYRICS INSGESAMT VERSCHIEBEN</div>
-    <div class="row" style="border:0;padding-top:0"><input type="range" id="rShift" min="-0.6" max="0.6" step="0.02"><span id="vShift" style="min-width:64px;text-align:right;font-size:13px;color:var(--tx2)">0,00 s</span></div>
     <div class="lnl" id="lnList"></div>
+    <button class="navrow" id="tMoreBtn" style="margin-top:14px"><div>Alles verschieben</div><i>›</i></button>
+    <div id="tMore" class="hide"><div class="row" style="border:0"><input type="range" id="rShift" min="-0.6" max="0.6" step="0.02"><span id="vShift" style="min-width:64px;text-align:right;font-size:13px;color:var(--tx2)">0,00 s</span></div></div>
   </div>
   <div id="tChk" class="hide">
     <button class="back" id="chkBack">‹ Zurück zur Liste</button>
     <div class="dh"><h3 id="chkTitle">Zeile prüfen</h3><span class="badge" id="chkNo"></span></div>
     <div class="chkbox">
-      <p class="hint" id="chkHint" style="margin:0">Hör zu und tippe „Jetzt“, wenn die Zeile beginnt. Weiter tippen setzt die nächsten Wörter.</p>
+      <p class="hint" id="chkHint" style="margin:0"></p>
       <p class="big" id="chkText"></p>
       <button class="jetzt" id="btnJetzt">Jetzt</button>
     </div>
@@ -257,26 +256,29 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 
 <!-- ===== Schublade: Look ===== -->
 <div class="dr" id="dr-look"><div class="grab"></div><div class="in">
-  <div class="dh"><h3 id="lkName">Look</h3><span class="badge" id="lkBadge">AUTO</span></div>
-  <p class="why" id="lkWhy"></p>
+  <div class="dh"><h3 id="lkName">Look</h3><span class="badge hide" id="lkBadge"></span></div>
+  <p class="why hide" id="lkWhy"></p>
   <div class="lr" id="lkTiles"></div>
   <div class="lbl">FARBEN</div>
   <div class="pals" id="lkPals"></div>
   <div id="lkOccWrap" class="hide"><div class="lbl">ANLASS</div><div class="pals" id="lkOcc"></div></div>
+  <button class="navrow" id="lkMoreBtn" style="margin-top:14px"><div>Mehr Optionen</div><i>›</i></button>
+  <div id="lkMore" class="hide">
   <div class="lbl">BEWEGUNG</div>
   <div class="seg" id="segMood"><button data-v="auto">Auto</button><button data-v="calm">Ruhig</button><button data-v="mid">Mittel</button><button data-v="hot">Energisch</button></div>
   <button class="btn" id="btnShuffle">↻ Anderer Vorschlag</button>
   <div class="lbl">HINTERGRUNDBILDER</div>
-  <div class="row"><div>KI-Bilder<small id="imgInfo">Ein Bild pro Abschnitt</small></div><button class="tg" id="tgImg"></button></div>
+  <div class="row"><div>KI-Bilder<small id="imgInfo" class="hide"></small></div><button class="tg" id="tgImg"></button></div>
   <div class="imgs" id="imgStrip"></div>
   <p class="hint" id="genStat"></p>
   <div class="two"><button class="btn" id="btnGen">Bilder erzeugen</button><button class="btn" id="btnOwn">Eigene Fotos & Clips</button></div>
+  </div>
 </div></div>
 
 <!-- ===== Schublade: Export ===== -->
 <div class="dr" id="dr-export"><div class="grab"></div><div class="in">
   <div id="xMain">
-    <div class="dh"><h3>Export</h3><span class="badge" id="xBadge">MP4</span></div>
+    <div class="dh"><h3>Export</h3></div>
     <div class="lbl">FORMAT</div>
     <div class="seg" id="segFmt"><button data-v="reels">Reels 9:16</button><button data-v="youtube">YouTube 16:9</button><button data-v="square">1:1</button></div>
     <div class="lbl">LÄNGE</div>
@@ -284,14 +286,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
     <p class="hint" id="xHook"></p>
     <p class="hint hide" id="xAdv" style="color:var(--acc2)"></p>
     <button class="btn pri bigexp" id="btnMake">Video erstellen</button>
-    <button class="navrow" id="xMoreBtn" style="margin-top:10px"><div>Mehr Optionen<small>Qualität, Clip-Länge, Export-Paket</small></div><i>›</i></button>
+    <button class="navrow" id="xMoreBtn" style="margin-top:10px"><div>Mehr Optionen</div><i>›</i></button>
     <div id="xMore" class="hide">
       <div class="lbl">QUALITÄT</div>
       <div class="seg" id="segQ"><button data-v="30">Standard</button><button data-v="60">60 fps</button><button data-v="rt">Echtzeit</button></div>
-      <p class="hint" id="qHint"></p>
+      <p class="hint hide" id="qHint"></p>
       <div class="lbl">HOOK-CLIP-LÄNGE</div>
       <div class="seg" id="segClip"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button></div>
-      <button class="btn" id="btnPack">Export-Paket (Hook + ganzer Song + Thumbnail + Lyrics-Dateien)</button>
+      <button class="btn" id="btnPack">Export-Paket</button>
       <div class="two"><button class="btn" id="btnThumb">Nur Thumbnail</button><button class="btn" id="btnLrc">LRC / SRT</button></div>
     </div>
   </div>
@@ -308,38 +310,36 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 <div class="dr" id="dr-more"><div class="grab"></div><div class="in">
   <div class="mp" data-p="root">
     <div class="dh"><h3>Mehr</h3></div>
-    <button class="navrow" data-go="fine"><div>Feinschliff<small>Schriftgröße, Großbuchstaben, Helligkeit</small></div><i>›</i></button>
-    <button class="navrow" data-go="adv"><div>Adventskalender<small id="advSum">Türchen-Overlay für tägliche Videos</small></div><i>›</i></button>
-    <button class="navrow" data-go="keys"><div>Einstellungen & Keys<small>Groq, Pollinations, Fehlerprotokoll</small></div><i>›</i></button>
-    <button class="navrow" data-go="proj"><div>Projekt verwalten<small>Umbenennen, duplizieren, löschen, Backup</small></div><i>›</i></button>
+    <button class="navrow" data-go="fine"><div>Feinschliff</div><i>›</i></button>
+    <button class="navrow" data-go="adv"><div>Adventskalender</div><i>›</i></button>
+    <button class="navrow" data-go="keys"><div>Einstellungen & Keys</div><i>›</i></button>
+    <button class="navrow" data-go="proj"><div>Projekt verwalten</div><i>›</i></button>
   </div>
   <div class="mp hide" data-p="fine">
     <button class="back" data-go="root">‹ Mehr</button>
     <div class="dh"><h3>Feinschliff</h3></div>
     <div class="lbl">SCHRIFTGRÖSSE</div>
     <input type="range" id="rTxt" min="0.75" max="1.3" step="0.05">
-    <div class="row"><div>Großbuchstaben<small>Gilt für Poster & Retro-TV immer</small></div><button class="tg" id="tgUpper"></button></div>
+    <div class="row"><div>Großbuchstaben</div><button class="tg" id="tgUpper"></button></div>
     <div class="lbl">HINTERGRUND ABDUNKELN</div>
     <input type="range" id="rDark" min="0" max="0.7" step="0.05">
-    <div class="row"><div>Titel am Anfang<small>Songtitel & Künstler im Intro</small></div><button class="tg" id="tgIntro"></button></div>
-    <div class="row"><div>Fortschrittsbalken<small>Nur Look „Poster“</small></div><button class="tg" id="tgProg"></button></div>
+    <button class="tg hide" id="tgIntro"></button><button class="tg hide" id="tgProg"></button>
   </div>
   <div class="mp hide" data-p="adv">
     <button class="back" data-go="root">‹ Mehr</button>
     <div class="dh"><h3>Adventskalender</h3></div>
-    <div class="row"><div>Türchen-Overlay<small>Video beginnt mit dem Öffnen eines Türchens</small></div><button class="tg" id="tgAdv"></button></div>
+    <div class="row"><div>Türchen-Overlay</div><button class="tg" id="tgAdv"></button></div>
     <div class="lbl">TÜRCHEN</div>
     <div class="row" style="border:0;padding-top:0"><input type="range" id="rDay" min="0" max="24" step="1"><span id="vDay" style="min-width:90px;text-align:right;font-size:13px;color:var(--tx2)"></span></div>
     <div class="lbl">ALBUM (OPTIONAL)</div><input class="inp" id="inAlbum" placeholder="z. B. Winterherz">
     <div class="lbl">RELEASE-DATUM (OPTIONAL)</div><input class="inp" id="inRel" type="date">
-    <p class="hint">Mit Datum zeigt das Video einen Countdown („Noch 5 Tage bis …“). Beim Export wird automatisch der beste 30-s-Hook gewählt.</p>
     <button class="btn pri" id="btnAdvExp">Türchen-Video erstellen</button>
   </div>
   <div class="mp hide" data-p="keys">
     <button class="back" data-go="root">‹ Mehr</button>
     <div class="dh"><h3>Einstellungen & Keys</h3></div>
     <div class="lbl">GROQ-KEY (TIMING, SEHR GENAU)</div><input class="inp" id="inGroq" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <p class="hint">Kostenlos auf console.groq.com → API Keys. Ohne Key hört ein kleineres Modell direkt auf dem iPhone zu (ungenauer).</p>
+    <p class="hint">Kostenlos auf console.groq.com</p>
     <div class="lbl">POLLINATIONS-KEY (KI-BILDER, OPTIONAL)</div><input class="inp" id="inPoll" placeholder="optional – ohne Key: 1 Bild / 45 s" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="lbl">FEHLERPROTOKOLL <span id="logCount"></span></div>
     <div id="logList"></div>
@@ -355,7 +355,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
     <div class="lbl">BACKUP</div>
     <button class="btn" id="btnBak">Alle Songs sichern (Datei)</button>
     <button class="btn" id="btnRestore">Backup wiederherstellen</button>
-    <p class="hint">Die Backup-Datei landet in der Dateien-App. Enthält Audio, Lyrics, Timing, Bilder & Einstellungen.</p>
   </div>
 </div></div>
 
@@ -367,7 +366,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   <div class="lbl">BACKUP</div>
   <button class="btn" id="btnBak2">Alle Songs sichern (Datei)</button>
   <button class="btn" id="btnRestore2">Backup wiederherstellen</button>
-  <p class="hint">HOOK <span id="verTxt2"></span> · Daten bleiben auf diesem iPhone.</p>
+  <p class="hint">HOOK <span id="verTxt2"></span></p>
 </div></div>
 
 <!-- ===== Geführter Start ===== -->
@@ -375,27 +374,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   <div class="fh"><button class="ib" id="wzClose" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="steps"><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i></div><span style="width:40px"></span></div>
   <div class="fb">
     <div class="ws" data-s="1">
-      <h2>Welcher Song?</h2><p class="lead">Wähle deine Audiodatei (z. B. von Suno aus der Dateien-App).</p>
+      <h2>Welcher Song?</h2>
       <button class="drop" id="wzDrop"><b id="wzDropT">Song auswählen</b><small id="wzDropS">MP3, M4A, WAV</small></button>
       <div class="lbl">TITEL</div><input class="inp" id="wzTitle" placeholder="Songtitel" autocomplete="off">
       <div class="lbl">KÜNSTLER</div><input class="inp" id="wzArtist" placeholder="Dein Künstlername" autocomplete="off">
       <button class="btn pri" id="wz1" style="margin-top:22px">Weiter</button>
     </div>
     <div class="ws hide" data-s="2">
-      <h2>Lyrics</h2><p class="lead">Füge den Songtext ein – am besten direkt aus Suno, mit [Verse] und [Chorus].</p>
+      <h2>Lyrics</h2>
       <textarea class="inp" id="wzLyr" placeholder="[Verse]&#10;…"></textarea>
       <button class="btn" id="wzNoLyr">Keine Lyrics zur Hand? KI hört mit</button>
-      <div id="wzGroqBox"><div class="lbl">GROQ-KEY (OPTIONAL, VIEL GENAUER)</div><input class="inp" id="wzGroq" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="hint">Kostenlos auf console.groq.com. Wird nur auf diesem iPhone gespeichert.</p></div>
+      <div id="wzGroqBox"><div class="lbl">GROQ-KEY (OPTIONAL, VIEL GENAUER)</div><input class="inp" id="wzGroq" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <button class="btn pri" id="wz2" style="margin-top:22px">Video vorbereiten</button>
     </div>
     <div class="ws hide" data-s="3">
       <h2>Einen Moment …</h2><p class="lead" id="wzLead">HOOK hört deinen Song durch und baut das Video.</p>
       <div class="steplist">
-        <div class="sl" id="wsA"><span class="ic">1</span><div><b>Song analysieren</b><small>Tempo & Energie</small></div></div>
-        <div class="sl" id="wsT"><span class="ic">2</span><div><b>Wörter timen</b><small id="wsTs">KI hört mit</small></div></div>
-        <div class="sl" id="wsL"><span class="ic">3</span><div><b>Look wählen</b><small id="wsLs">passend zum Song</small></div></div>
+        <div class="sl" id="wsA"><span class="ic">1</span><div><b>Song analysieren</b><small></small></div></div>
+        <div class="sl" id="wsT"><span class="ic">2</span><div><b>Wörter timen</b><small id="wsTs"></small></div></div>
+        <div class="sl" id="wsL"><span class="ic">3</span><div><b>Look wählen</b><small id="wsLs"></small></div></div>
       </div>
-      <p class="hint" style="margin-top:18px">KI-Bilder entstehen danach im Hintergrund, du kannst schon loslegen.</p>
       <button class="btn pri hide" id="wz3" style="margin-top:22px">Zum Editor</button>
     </div>
   </div>
@@ -412,7 +410,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 <input type="file" id="fBak" hidden>
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '6.0'; let logBuf = []; const logSeen = new Set();
+const HOOK_VER = '6.1'; let logBuf = []; const logSeen = new Set();
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -931,98 +929,78 @@ function seasonFx(t, k){ const o = occ(); const kk = occKey(); const m = moodK()
   if (o.fx === 'snow') fxSnow(t * (0.7 + 0.3 * m), k, kk === 'xmas'); else if (o.fx === 'fireworks') fxFireworks(t, k); else if (o.fx === 'bokeh') fxBokeh(t, k, o.acc);
   else if (o.fx === 'rays') fxRays(t, k, kk === 'easter' ? '#FFF1C9' : '#FFF6D8', !o.dark); else if (o.fx === 'flare') fxFlare(t, k, o.acc); else if (o.fx === 'fog') fxFog(t, k, o.acc, true); else if (o.fx === 'fogwarm'){ fxFog(t, k, o.acc, true); fxBokeh(t * 0.6, k, '#E8893A'); } }
 
+let flLay = null; const pLayCache = { clear(){ try { chLayCache.clear(); } catch (e) {} } };
+/* ================= Reel-Kern: Wortgruppen, Beat-Schnitte, Text ================= */
+const SAFE = { cx: 540, cy: 880, w: 860, h: 700 };
+let chCache = null, chKey = '';
+function buildChunks(){
+  const key = ver + '|' + S.style; if (chCache && chKey === key) return chCache; const L = getTimeline(); const out = [];
+  L.forEach(a => { const n = a.words.length; let cur = [], chars = 0; const groups = [];
+    for (let j = 0; j < n; j++){ const w = a.words[j]; cur.push(j); chars += w.length; const gap = j + 1 < n ? a.wt[j + 1] - a.we[j] : 9; const len = cur.length;
+      const brk = j === n - 1 || len >= 4 || chars > 17 || (len >= 2 && (gap > 0.3 || /[,.!?;:…]$/.test(w))) || (len >= 3 && chars > 13);
+      if (brk){ groups.push(cur); cur = []; chars = 0; } }
+    for (let g = groups.length - 1; g > 0; g--){ if (groups[g].length === 1 && groups[g - 1].length <= 3 && a.words[groups[g][0]].length < 7){ groups[g - 1] = groups[g - 1].concat(groups[g]); groups.splice(g, 1); } }
+    groups.forEach(idx => out.push({ a: a, idx: idx, st: a.wt[idx[0]], lastE: a.we[idx[idx.length - 1]] })); });
+  for (let k = 0; k < out.length; k++){ const c = out[k]; const nx = out[k + 1]; c.k = k; c.en = nx ? Math.min(nx.st, Math.max(c.lastE + 0.9, c.st + 0.6)) : c.lastE + 1.2; if (nx && nx.st - c.en < 0.25) c.en = nx.st; }
+  chCache = out; chKey = key; return out;
+}
+function chunkAt(t){ const C = buildChunks(); let c = -1; for (let k = 0; k < C.length; k++){ if (C[k].st - 0.06 <= t) c = k; else break; } return c; }
+function cutStep(){ const b = P.beat && P.beat.p ? P.beat.p : 0.5; const m = moodK(); let mult = m >= 1.2 ? 1 : m <= 0.75 ? 4 : 2; let st = b * mult; while (st < 0.42) st *= 2; return st; }
+function cutAt(t){ const b = P.beat && P.beat.p ? P.beat : { p: 0.5, off: 0 }; const st = cutStep(); const x = (t - (b.off || 0)) / st; const i = Math.floor(x); return { i: i, ph: x - i, st: st }; }
+function punchAt(t){ const bi = beatInfo(t); const down = bi.i % 4 === 0; const e = clamp(eAt(t) * 1.3); return (down ? Math.exp(-bi.ph * 5) : Math.exp(-bi.ph * 9) * 0.45) * e * moodK(); }
+function shotOf(i, sec){ const r1 = rnd(i, 3 + sec), r2 = rnd(i, 7 + sec), r3 = rnd(i, 11); const zs = [1.08, 1.32, 1.18, 1.45]; return { z: zs[Math.floor(r3 * 4)], fx: 0.2 + r1 * 0.6, fy: 0.25 + r2 * 0.5 }; }
+function curSec(t){ const L = getTimeline(); const c = curIdx(L, t); return c >= 0 ? L[c].sec : (L[0] ? L[0].sec : 0); }
+function imgBg(t, el, strength){ // Vollbild-Bild mit Beat-Schnitten, Zoom-Punch und Drift
+  const cu = cutAt(t); const sec = curSec(t); const sh = shotOf(cu.i, sec); const pu = punchAt(t) * 0.035 * strength; const dr = cu.ph * 0.03;
+  drawCover(ctx, el, -20, -20, W + 40, H + 40, sh.z * (1 + dr + pu), sh.fx + (cu.ph - 0.5) * 0.04, sh.fy); }
+function textShade(a){ const g = ctx.createRadialGradient(SAFE.cx, SAFE.cy, 60, SAFE.cx, SAFE.cy, 720); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+const chLayCache = new Map();
+function chunkLay(c, fk, maxFs, up){ const key = c.a.i + ':' + c.idx[0] + '|' + fk + '|' + maxFs + '|' + up + '|' + fontsOK + '|' + ver; let r = chLayCache.get(key); if (r) return r;
+  const ws = c.idx.map(j => up ? String(c.a.words[j]).toLocaleUpperCase('de-DE') : c.a.words[j]); let fs = maxFs, wr;
+  for (; fs >= 64; fs -= 6){ wr = wrapWords(ws, fk, fs, SAFE.w); const lh = fs * 1.08; if (wr.rows.length <= (ws.length >= 3 ? 2 : 2) && wr.rows.length * lh <= SAFE.h && wr.rows.every(x => x.w <= SAFE.w)) break; }
+  if (!wr) wr = wrapWords(ws, fk, fs, SAFE.w); r = { ws: ws, wr: wr, fs: fs, lh: fs * 1.08 }; if (chLayCache.size > 600) chLayCache.clear(); chLayCache.set(key, r); return r; }
+// Zeichnet die aktuelle Wortgruppe: Wörter erscheinen Wort für Wort, ruhig & elegant
+function drawChunkText(t, o){
+  const C = buildChunks(); const k = chunkAt(t); if (k < 0) return null; const c = C[k];
+  const draw1 = (c, alpha, dy) => { const L2 = chunkLay(c, o.font, Math.round(o.max * S.txt), o.up); ctx.font = fnt(o.font, L2.fs); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    const rows = L2.wr.rows; const y0 = SAFE.cy - (rows.length * L2.lh) / 2 + L2.fs * 0.8 + dy;
+    rows.forEach((r, ri) => { let x = SAFE.cx - r.w / 2; r.idx.forEach(j => { const gj = c.idx[j]; const tw = c.a.wt[gj]; const p = clamp((t - tw + 0.05) / 0.2); const ww = ctx.measureText(L2.ws[j]).width;
+      if (p > 0){ const e = easeOut(p); ctx.save(); ctx.globalAlpha = alpha * e; const sc = 0.94 + 0.06 * e; const cx = x + ww / 2, cy = y0 + ri * L2.lh - L2.fs * 0.35; ctx.translate(cx, cy + (1 - e) * 16); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+        const act = t >= tw - 0.02 && t < c.a.we[gj] + 0.05; ctx.fillStyle = act && o.act ? o.act : o.ink; if (o.shadow){ ctx.shadowColor = o.shadow; ctx.shadowBlur = o.sb || 30; ctx.shadowOffsetY = 3; } ctx.fillText(L2.ws[j], x, y0 + ri * L2.lh); ctx.restore(); }
+      x += ww + L2.wr.sp; }); }); };
+  // vorherige Gruppe blendet kurz nach oben aus
+  if (k > 0){ const pv = C[k - 1]; const q = clamp((t - c.st + 0.06) / 0.14); if (q < 1 && c.st - pv.en < 0.05) draw1(pv, 1 - q, -q * 30); }
+  if (t < c.en) { const outQ = clamp((t - (c.en - 0.15)) / 0.15); const nx = C[k + 1]; const fade = nx && nx.st - c.en < 0.05 ? 0 : outQ; draw1(c, 1 - fade, -fade * 20); }
+  return c;
+}
+
 /* ================= Stil: FLUSS ================= */
-let flLay = null, flKey = '';
-function flussLayout(L){
-  const fs = 84 * S.txt, key = ver + '|' + fs + '|' + (S.intro ? 1 : 0) + '|' + upperOn() + '|' + fontsOK; if (flLay && flKey === key) return flLay;
-  const items = []; let y = 0; const gap = fs * 0.62, lh = fs * 1.1;
-  if (S.intro){ ctx.font = fnt('satoshi', fs * 1.25); const tw = wrapWords((P.title || 'Lyric Video').split(/\s+/), 'satoshi', fs * 1.25, 900); items.push({ intro: 1, rows: tw.rows, words: (P.title || 'Lyric Video').split(/\s+/), sp: tw.sp, fs: fs * 1.25, y: y, h: tw.rows.length * fs * 1.25 * 1.05 + fs * 0.9 }); y += items[0].h + gap; }
-  L.forEach(a => { const ws = a.words.map(UP); const wr = wrapWords(ws, 'satoshi', fs, 920); const h = wr.rows.length * lh; items.push({ a: a, rows: wr.rows, words: ws, sp: wr.sp, fs: fs, y: y, h: h, lh: lh }); y += h + gap; });
-  flLay = { items: items, gap: gap, fs: fs, off: S.intro ? 1 : 0 }; flKey = key; return flLay;
-}
-function flussBg(t, a, intro){
-  const pl = palOf('fluss'); const im = a ? imgFor(a.sec) : imgFor(0); const el = imgEl(im) || ((pl.img && coverIm()) ? coverIm().el : null);
-  ctx.fillStyle = '#0B0B10'; ctx.fillRect(0, 0, W, H); const m = moodK();
-  if (el){ const B = blurOf(el); ctx.save(); ctx.imageSmoothingQuality = 'high';
-    ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(t * 0.05 * m) * 0.25); const s1 = 1.9 + Math.sin(t * 0.07) * 0.15; ctx.drawImage(B, -W * s1 / 2, -H * s1 / 2, W * s1, H * s1); ctx.restore();
-    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.55; ctx.translate(W / 2 + Math.sin(t * 0.09 * m) * 200, H / 2 + Math.cos(t * 0.06 * m) * 260); ctx.rotate(-t * 0.03 * m + 1.4); const s2 = 2.3; ctx.drawImage(B, -W * s2 / 2, -H * s2 / 2, W * s2, H * s2); ctx.restore();
-    if (!pl.img){ ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = 0.6; const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, pl.c[0]); g.addColorStop(0.5, pl.c[1]); g.addColorStop(1, pl.c[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
-  } else { const c = pl.img ? STY.fluss.pals[1].c : pl.c; ctx.fillStyle = mix(c[2], '#000000', 0.55); ctx.fillRect(0, 0, W, H); ctx.save(); ctx.globalCompositeOperation = 'screen';
-    for (let i = 0; i < 3; i++){ const x = W / 2 + Math.sin(t * (0.07 + i * 0.03) * m + i * 2.1) * 520, y = H / 2 + Math.cos(t * (0.05 + i * 0.02) * m + i * 1.3) * 820; const g = ctx.createRadialGradient(x, y, 0, x, y, 1000); g.addColorStop(0, rgba(c[i], 0.75)); g.addColorStop(1, rgba(c[i], 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-    ctx.restore(); }
-  ctx.fillStyle = 'rgba(0,0,0,' + (0.3 + S.dark * 0.8).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-  grain(t, 0.06);
-}
-function flussWord(it, k, x, y, act, t, dimA){
-  const a = it.a; const w = it.words[k]; ctx.fillStyle = 'rgba(255,255,255,' + dimA.toFixed(3) + ')'; ctx.fillText(w, x, y); if (!act || !a) return;
-  const t0 = a.wt[k], t1 = a.we[k]; const p = clamp((t - t0 + 0.04) / Math.max(0.12, t1 - t0)); if (p <= 0) return;
-  ctx.save(); const ww = ctx.measureText(w).width; ctx.beginPath(); const fs = it.fs; ctx.rect(x - 20, y - fs * 1.1, 40 + ww * p, fs * 1.5); ctx.clip();
-  ctx.shadowColor = 'rgba(255,255,255,0.55)'; ctx.shadowBlur = 26; ctx.fillStyle = '#FFFFFF'; ctx.fillText(w, x, y); ctx.restore();
-}
 function drawFluss(t, L){
-  const c = curIdx(L, t); const a = c >= 0 ? L[c] : null; flussBg(t, a);
-  const lay = flussLayout(L); const items = lay.items; const ci = c + lay.off; const anchor = 640;
-  const tgt = i => i < 0 ? -230 : items[Math.min(i, items.length - 1)].y;
-  const sT = c >= 0 ? L[c].start : 0;
-  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-  for (let i = 0; i < items.length; i++){
-    const d = Math.abs(i - ci); const pk = easeInOut(clamp((t - sT + 0.18 - 0.045 * d) / 0.6)); const s = lerp(tgt(ci - 1), tgt(ci), pk);
-    const it = items[i]; const y0 = anchor + it.y - s; if (y0 > H + 50 || y0 + it.h < -200) continue;
-    const isAct = i === ci; const wasAct = i === ci - 1;
-    const k = isAct ? pk : wasAct ? 1 - pk : 0;
-    const sc = 0.93 + 0.07 * k; const dimA = lerp(i < ci ? 0.2 : Math.max(0.1, 0.32 - 0.06 * Math.max(0, i - ci - 1)), it.intro ? 1 : 0.36, k);
-    const mid = y0 + it.h * 0.5; const edge = clamp((mid - 120) / 300) * clamp((1590 - mid) / 260); if (edge <= 0.01) continue;
-    ctx.save(); ctx.globalAlpha = edge; ctx.translate(70, y0); ctx.scale(sc, sc); ctx.font = fnt('satoshi', it.fs);
-    it.rows.forEach((r, ri) => { let x = 0; const y = it.fs * (it.intro ? 1.05 : 1.1) * ri + it.fs * 0.95; r.idx.forEach(j => { flussWord(it, j, x, y, isAct && !it.intro, t, it.intro ? lerp(0.22, 1, k) : dimA); x += ctx.measureText(it.words[j]).width + it.sp; }); });
-    if (it.intro && P.artist){ ctx.font = fnt('gsM', it.fs * 0.42); ctx.fillStyle = 'rgba(255,255,255,' + (0.62 * lerp(0.3, 1, k)).toFixed(2) + ')'; ctx.fillText(P.artist, 4, it.rows.length * it.fs * 1.05 + it.fs * 0.5); }
-    ctx.restore();
-    // Instrumental-Pause: atmende Punkte
-    if (edge > 0.5 && isAct && a && L[c + 1] && L[c + 1].start - a.end > 4 && t > a.end - 0.2 && t < L[c + 1].start - 0.25){ const gp = clamp((t - a.end) / (L[c + 1].start - 0.25 - a.end)); const yy = y0 + it.h + lay.gap * 0.9 + 40;
-      for (let q = 0; q < 3; q++){ const on = clamp(gp * 3 - q); const br = 1 + 0.12 * Math.sin(t * 3); ctx.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.7 * on).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(88 + q * 50, yy, 13 * br, 0, Math.PI * 2); ctx.fill(); } }
-  }
-  ctx.restore();
-  // Meta unten
-  const cim = coverIm() || imgFor(a ? a.sec : 0); const y = 1730; ctx.save();
-  if (cim){ ctx.save(); rr(ctx, 70, y - 48, 96, 96, 16); ctx.clip(); drawCover(ctx, cim.el, 70, y - 48, 96, 96); ctx.restore(); } else { const g = ctx.createLinearGradient(70, y - 48, 166, y + 48); const pc = palOf('fluss').c; g.addColorStop(0, pc[0]); g.addColorStop(1, pc[1]); ctx.fillStyle = g; rr(ctx, 70, y - 48, 96, 96, 16); ctx.fill(); }
-  ctx.textAlign = 'left'; ctx.font = fnt('gs', 34); ctx.fillStyle = '#FFFFFF'; ctx.fillText(P.title || 'Lyric Video', 190, y - 6); ctx.font = fnt('gsM', 29); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(P.artist || '', 190, y + 34); ctx.restore();
+  const pl = palOf('fluss'); const sec = curSec(t); const im = imgFor(sec); const el = imgEl(im) || ((pl.img && coverIm()) ? coverIm().el : null); const m = moodK(); const cu = cutAt(t); const pu = punchAt(t);
+  ctx.fillStyle = '#0B0B10'; ctx.fillRect(0, 0, W, H);
+  if (el){ const B = blurOf(el); const jump = rnd(cu.i, 5) * 6.28; ctx.save(); ctx.imageSmoothingQuality = 'high';
+    ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(t * 0.05 * m) * 0.25 + jump * 0.04); const s1 = (1.9 + Math.sin(t * 0.07) * 0.15) * (1 + pu * 0.05); ctx.drawImage(B, -W * s1 / 2, -H * s1 / 2, W * s1, H * s1); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.5; ctx.translate(W / 2 + Math.sin(t * 0.09 * m + jump) * 220, H / 2 + Math.cos(t * 0.06 * m + jump) * 280); ctx.rotate(-t * 0.03 * m + 1.4 + jump); const s2 = 2.3; ctx.drawImage(B, -W * s2 / 2, -H * s2 / 2, W * s2, H * s2); ctx.restore();
+    if (!pl.img){ ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = 0.6; const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, pl.c[0]); g.addColorStop(0.5, pl.c[1]); g.addColorStop(1, pl.c[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  } else { const c = pl.img ? STY.fluss.pals[1].c : pl.c; ctx.fillStyle = mix(c[2], '#000000', 0.55); ctx.fillRect(0, 0, W, H); ctx.save(); ctx.globalCompositeOperation = 'screen'; const jump = rnd(cu.i, 5) * 2;
+    for (let i = 0; i < 3; i++){ const x = W / 2 + Math.sin(t * (0.07 + i * 0.03) * m + i * 2.1 + jump) * 520, y = H / 2 + Math.cos(t * (0.05 + i * 0.02) * m + i * 1.3 + jump) * 820; const g = ctx.createRadialGradient(x, y, 0, x, y, 1000 * (1 + pu * 0.06)); g.addColorStop(0, rgba(c[i], 0.75)); g.addColorStop(1, rgba(c[i], 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    ctx.restore(); }
+  ctx.fillStyle = 'rgba(0,0,0,' + (0.28 + S.dark * 0.8 - pu * 0.06).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); grain(t, 0.05);
+  drawChunkText(t, { font: 'satoshi', max: 250, up: S.upper, ink: '#FFFFFF', shadow: 'rgba(0,0,0,0.25)', sb: 40 });
 }
 
 /* ================= Stil: KINO ================= */
-const KB_Y = 330, KB_H = 1030;
-function kinoShot(a, L, t){ // Bildausschnitt je Zeile: weit / nah / halbnah
-  if (!a) return { z: 1.05, fx: 0.5, fy: 0.5 }; let n = 0; for (let k = a.k - 1; k >= 0 && L[k].sec === a.sec; k--) n++;
-  const typ = (n + (a.sec % 2)) % 3; const r1 = rnd(a.i, 7), r2 = rnd(a.i, 8); const pr = clamp((t - a.start) / Math.max(2, a.next === Infinity ? 6 : a.next - a.start)); const m = moodK();
-  if (typ === 0) return { z: 1.04 + 0.05 * pr * m, fx: 0.5, fy: 0.5 };
-  if (typ === 1) return { z: 1.42 + 0.06 * pr * m, fx: 0.25 + r1 * 0.5, fy: 0.3 + r2 * 0.4 };
-  return { z: 1.2 + 0.05 * pr * m, fx: 0.2 + r2 * 0.6 + pr * 0.06 * m, fy: 0.45 };
-}
 function drawKino(t, L){
-  const pl = palOf('kino'); const c = curIdx(L, t); const a = c >= 0 ? L[c] : null; const first = L[0];
+  const pl = palOf('kino'); const sec = curSec(t); const im = imgFor(sec); const el = imgEl(im) || (coverIm() ? coverIm().el : null);
   ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, W, H);
-  const im = imgFor(a ? a.sec : 0); const el = imgEl(im) || (coverIm() ? coverIm().el : null);
-  // Abschnittswechsel: kurze Schwarzblende
-  let dip = 1; if (a && a.k > 0 && L[a.k - 1].sec !== a.sec){ const q = t - a.start; dip = clamp(Math.abs(q) / 0.28); } if (a && a.next !== Infinity && L[a.k + 1] && L[a.k + 1].sec !== a.sec){ dip = Math.min(dip, clamp((a.next - t) / 0.28)); }
-  ctx.save(); ctx.beginPath(); ctx.rect(0, KB_Y, W, KB_H); ctx.clip();
-  if (el){ const sh = kinoShot(a, L, t); drawCover(ctx, el, 0, KB_Y, W, KB_H, sh.z, sh.fx, sh.fy); }
-  else { const g = ctx.createLinearGradient(0, KB_Y, 0, KB_Y + KB_H); g.addColorStop(0, '#0B0F14'); g.addColorStop(1, '#030305'); ctx.fillStyle = g; ctx.fillRect(0, KB_Y, W, KB_H);
-    const lx = W / 2 + Math.sin(t * 0.13) * 380, ly = KB_Y + KB_H * (0.45 + Math.sin(t * 0.07) * 0.12); ctx.save(); ctx.translate(lx, ly); ctx.scale(3.2, 0.32); const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, 300); g2.addColorStop(0, rgba(pl.g || '#C9D6FF', 0.55)); g2.addColorStop(1, rgba(pl.g || '#C9D6FF', 0)); ctx.fillStyle = g2; ctx.fillRect(-300, -300, 600, 600); ctx.restore(); }
-  if (pl.g){ ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.65; ctx.fillStyle = pl.g; ctx.fillRect(0, KB_Y, W, KB_H); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-  const vg = ctx.createLinearGradient(0, KB_Y, 0, KB_Y + KB_H); vg.addColorStop(0, 'rgba(0,0,0,' + (0.15 + S.dark * 0.5) + ')'); vg.addColorStop(0.6, 'rgba(0,0,0,' + (S.dark * 0.4) + ')'); vg.addColorStop(1, 'rgba(0,0,0,' + (0.45 + S.dark * 0.4) + ')'); ctx.fillStyle = vg; ctx.fillRect(0, KB_Y, W, KB_H);
-  if (dip < 1){ ctx.fillStyle = 'rgba(0,0,0,' + (1 - dip).toFixed(3) + ')'; ctx.fillRect(0, KB_Y, W, KB_H); }
-  ctx.restore();
-  const ink = pl.ink; ctx.save(); ctx.textBaseline = 'alphabetic';
-  if (!a){ // Intro
-    if (S.intro){ const q = clamp(t / 1.2) * (first ? clamp((first.start - t) / 0.5) : 1); ctx.globalAlpha = q; ctx.textAlign = 'center'; const tt = P.title || 'Lyric Video'; const fs = fitFont(tt, 'boska', 900, 118 * S.txt, 60); ctx.font = fnt('boska', fs); ctx.fillStyle = ink; ctx.fillText(tt, W / 2, 1530);
-      ctx.font = fnt('gsM', 25); ctx.fillStyle = rgba(ink, 0.55); drawTracked(('ein Lyric Video' + (P.artist ? ' von ' + P.artist : '')).toUpperCase(), W / 2, 1610, 9, 'center'); }
-  } else {
-    const fs0 = 82 * S.txt; const ws = a.words.map(UP); let fs = fs0, wr = wrapWords(ws, 'boska', fs, 940); while (wr.rows.length > 2 && fs > 52){ fs -= 4; wr = wrapWords(ws, 'boska', fs, 940); }
-    const inQ = clamp((t - a.start + 0.25) / 0.35), outQ = a.next === Infinity ? clamp((a.end + 1.5 - t) / 0.6) : clamp((Math.min(a.next, a.end + 2.5) - t) / 0.3); const la = Math.min(inQ, outQ);
-    ctx.font = fnt('boska', fs); const lh = fs * 1.22; const y0 = 1520 - (wr.rows.length - 1) * lh / 2;
-    wr.rows.forEach((r, ri) => { let x = W / 2 - r.w / 2; r.idx.forEach(j => { const p = clamp((t - a.wt[j] + 0.05) / 0.3); ctx.globalAlpha = la * (0.26 + 0.74 * p); ctx.fillStyle = ink; ctx.fillText(ws[j], x, y0 + ri * lh + (1 - easeOut(p)) * 6); x += ctx.measureText(ws[j]).width + wr.sp; }); });
-    ctx.globalAlpha = 0.5; ctx.font = fnt('gsM', 24); ctx.fillStyle = ink; drawTracked(((P.title || '') + (P.artist ? '  ·  ' + P.artist : '')).toUpperCase(), W / 2, 1530 + (wr.rows.length) * lh / 2 + 70, 10, 'center');
-  }
-  ctx.restore();
-  grain(t, 0.2); vignette(0.35);
+  if (el) imgBg(t, el, 1); else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B0F14'); g.addColorStop(1, '#030305'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const lx = W / 2 + Math.sin(t * 0.13) * 380, ly = H * (0.42 + Math.sin(t * 0.07) * 0.12); ctx.save(); ctx.translate(lx, ly); ctx.scale(3.2, 0.32); const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, 300); g2.addColorStop(0, rgba(pl.g || '#C9D6FF', 0.55)); g2.addColorStop(1, rgba(pl.g || '#C9D6FF', 0)); ctx.fillStyle = g2; ctx.fillRect(-300, -300, 600, 600); ctx.restore(); }
+  if (pl.g){ ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.6; ctx.fillStyle = pl.g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(0,0,0,' + (0.22 + S.dark * 0.6).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); textShade(0.38);
+  // schmale Cinemascope-Balken
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, 120); ctx.fillRect(0, H - 120, W, 120);
+  drawChunkText(t, { font: 'boska', max: 270, up: S.upper, ink: pl.ink, shadow: 'rgba(0,0,0,0.5)', sb: 34 });
+  grain(t, 0.16); vignette(0.4);
 }
 
 /* ================= Stil: RETRO-TV ================= */
@@ -1030,30 +1008,12 @@ function rtvP(){ return palOf('retro').c; }
 function rtvText(txt, x, y, size, col, glow, align){ ctx.font = fnt('spartan', size); ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
   if (glow){ ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = size * 0.35; ctx.fillStyle = col; ctx.fillText(txt, x, y); ctx.restore(); } ctx.fillStyle = col; ctx.fillText(txt, x, y); }
 function drawRetro(t, L){
-  const p = rtvP(); const INK = '#2A1024'; const glowCol = p[1]; const c = curIdx(L, t); const a = c >= 0 ? L[c] : null; const first = L[0];
-  ctx.fillStyle = '#0B0A0A'; ctx.fillRect(0, 0, W, H);
-  if (!a){ if (S.intro && first){ const q = clamp(t / 0.8), out = clamp((first.start - 0.05 - t) / 0.35); ctx.save(); ctx.globalAlpha = Math.min(q, out); const artist = (P.artist || '').trim(), title = (P.title || 'Lyric Video').toLocaleUpperCase('de-DE');
-      if (artist){ ctx.font = fnt('yscript', 92); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = p[0]; ctx.shadowBlur = 30; ctx.fillStyle = p[0]; ctx.fillText(artist, 540, 760); }
-      const sz = fitFont(title, 'spartan', 900, 210, 60); ctx.shadowColor = 'rgba(255,255,255,0.75)'; ctx.shadowBlur = 34; ctx.font = fnt('spartan', sz); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#F4F1EC'; ctx.fillText(title, 540, 900);
-      ctx.font = fnt('yscript', 70); ctx.shadowColor = p[1]; ctx.shadowBlur = 24; ctx.fillStyle = p[1]; ctx.fillText('Lyrics', 760, 1040); ctx.restore(); }
-    drawCRT(t); return; }
-  const outQ = clamp((t - Math.max(a.end, a.next === Infinity ? a.end : Math.min(a.next, a.end + 1.6))) / 0.3); if (outQ >= 1){ drawCRT(t); return; }
-  const n = a.words.length; const words = a.words.map(w => String(w).toLocaleUpperCase('de-DE')); let cur = -1; for (let j = 0; j < n; j++) if (a.wt[j] <= t + 0.02) cur = j;
-  const short = n <= 3 || a.text.length <= 16 || (n <= 5 && isChorus(a.sec));
-  if (short){ const j = Math.max(0, cur); const idx = a.i * 3 + j + (a.i % 2); const bg = p[((idx % 3) + 3) % 3]; const dark = bg === '#0B0A0A';
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    if (cur >= 0){ const w = words[j]; const sz = fitFont(w, 'spartan', 940, 560 * S.txt, 80); const pop = easeOutExpo(clamp((t - a.wt[j]) / 0.16)); const k = 1.06 - 0.06 * pop;
-      ctx.save(); ctx.translate(540, 940); ctx.scale(k, k); rtvText(w, 0, 0, sz, dark ? glowCol : INK, dark); ctx.restore(); }
-  } else {
-    const card = isChorus(a.sec) && (a.k % 2 === 0); let rc = glowCol, rg = true; if (card){ const bg2 = p[(a.i % 2)]; ctx.fillStyle = bg2; ctx.fillRect(0, 0, W, H); rc = INK; rg = false; }
-    const half = Math.ceil(n / 2); const r1 = words.slice(0, half).join(' '), r2 = words.slice(half).join(' ');
-    const sz = Math.min(fitFont(r1, 'spartan', 880, 240 * S.txt, 60), fitFont(r2, 'spartan', 920, 240 * S.txt, 60));
-    ctx.font = fnt('spartan', sz); const w1 = ctx.measureText(r1).width, w2 = ctx.measureText(r2).width; const x1 = Math.max(70, Math.min(1010 - w1, 540 + 90 - w1 / 2)), x2 = Math.max(60, Math.min(1020 - w2, 540 - 80 - w2 / 2)); const y1 = 900 - sz * 0.55, y2 = 900 + sz * 0.55;
-    const drawRow = (row, x0, y, from) => { const ws = row.split(' '); let x = x0; ws.forEach((w, k2) => { const gi = from + k2; ctx.font = fnt('spartan', sz); const ww = ctx.measureText(w + ' ').width; if (gi <= cur){ const pop = easeOutExpo(clamp((t - a.wt[gi]) / 0.14)); ctx.save(); ctx.globalAlpha *= pop; ctx.translate(x + ctx.measureText(w).width / 2, y); ctx.scale(1.08 - 0.08 * pop, 1.08 - 0.08 * pop); rtvText(w, 0, 0, sz, rc, rg); ctx.restore(); } x += ww; }); };
-    drawRow(r1, x1, y1, 0); drawRow(r2, x2, y2, half);
-  }
-  if (outQ > 0){ ctx.fillStyle = 'rgba(11,10,10,' + outQ + ')'; ctx.fillRect(0, 0, W, H); }
-  drawCRT(t);
+  const p = rtvP(); const INK = '#2A1024'; const cu = cutAt(t); const k = chunkAt(t); const inChunk = k >= 0 && t < buildChunks()[k].en;
+  const sec = curSec(t); const ch = isChorus(sec); const idx = ((cu.i % 3) + 3) % 3; const bg = inChunk ? (ch ? p[idx] : (cu.i % 2 ? p[(sec % 2)] : '#0B0A0A')) : '#0B0A0A';
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); const dark = bg === '#0B0A0A';
+  const pu = punchAt(t); ctx.save(); ctx.translate(SAFE.cx, SAFE.cy); const s = 1 + pu * 0.03; ctx.scale(s, s); ctx.translate(-SAFE.cx, -SAFE.cy);
+  drawChunkText(t, { font: 'spartan', max: 300, up: true, ink: dark ? p[1] : INK, shadow: dark ? rgba(p[1], 0.8) : null, sb: 50 });
+  ctx.restore(); drawCRT(t);
 }
 function drawCRT(t){
   const sl = cached('crtlines', () => { const c = mkC(W, H), x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0.11)'; for (let y = 0; y < H; y += 5) x.fillRect(0, y, W, 2); return c; });
@@ -1064,52 +1024,22 @@ function drawCRT(t){
 }
 
 /* ================= Stil: POSTER ================= */
-const pLayCache = new Map();
-function posterLay(a){ const key = a.i + '|' + S.txt + '|' + fontsOK + '|' + ver; let r = pLayCache.get(key); if (r) return r;
-  const ws = a.words.map(w => String(w).toLocaleUpperCase('de-DE')); const maxH = 1180, maxW = 940; let best = null;
-  for (let fs = Math.round(250 * S.txt); fs >= 84; fs -= 6){ const wr = wrapWords(ws, 'clash', fs, maxW); const h = wr.rows.length * fs * 0.9; if (h <= maxH && wr.rows.length <= 6 && wr.rows.every(rw => rw.w <= maxW)){ best = { fs: fs, wr: wr, ws: ws }; break; } }
-  if (!best){ const fs = 84; best = { fs: fs, wr: wrapWords(ws, 'clash', fs, maxW), ws: ws }; }
-  if (pLayCache.size > 400) pLayCache.clear(); pLayCache.set(key, best); return best; }
 function drawPoster(t, L){
-  const pl = palOf('poster'); const c = curIdx(L, t); const a = c >= 0 ? L[c] : null; const inv = a && isChorus(a.sec) && pl.n !== 'Schwarz';
-  const bg = inv ? pl.ink : pl.bg, ink = inv ? pl.bg : pl.ink; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.fillStyle = ink;
-  ctx.font = fnt('gs', 30); ctx.textAlign = 'left'; drawTracked((P.artist || 'HOOK').toUpperCase(), 72, 132, 4, 'left'); drawTracked((P.title || '').toUpperCase(), W - 72, 132, 4, 'right');
-  if (!a){ if (S.intro){ const first = L[0]; const q = clamp(t / 0.6) * (first ? clamp((first.start - t) / 0.25) : 1); const tt = (P.title || 'Lyric Video').toLocaleUpperCase('de-DE'); const wr = wrapWords(tt.split(/\s+/), 'clash', 230 * S.txt, 940); let fs = 230 * S.txt; let w2 = wr; while (w2.rows.length * fs * 0.9 > 1100 && fs > 90){ fs -= 10; w2 = wrapWords(tt.split(/\s+/), 'clash', fs, 940); }
-      ctx.globalAlpha = q; ctx.font = fnt('clash', fs); const ws = tt.split(/\s+/); w2.rows.forEach((r, ri) => { ctx.fillText(r.idx.map(j => ws[j]).join(' '), 66, 330 + fs * 0.82 + ri * fs * 0.9); }); ctx.globalAlpha = 1; } }
-  else {
-    const lay = posterLay(a); const fs = lay.fs; const kick = S.mood === 'calm' ? 0 : kickAt(t) * moodK(); const inQ = easeOutExpo(clamp((t - a.start + 0.06) / 0.22));
-    const out = a.next === Infinity ? 0 : clamp((t - Math.min(a.next, a.end + 2)) / 0.01);
-    ctx.font = fnt('clash', fs); ctx.textAlign = 'left'; const y0 = 330 + fs * 0.82 + (1 - inQ) * 40 - kick * 8;
-    if (!out) lay.wr.rows.forEach((r, ri) => { let x = 66; r.idx.forEach(j => { const p = clamp((t - a.wt[j] + 0.03) / 0.08); ctx.globalAlpha = 0.16 + 0.84 * p; ctx.fillText(lay.ws[j], x + (1 - p) * 10, y0 + ri * fs * 0.9); x += ctx.measureText(lay.ws[j]).width + lay.wr.sp; }); });
-    ctx.globalAlpha = 1;
-  }
-  if (S.prog && duration){ const pr = clamp(t / duration); ctx.fillStyle = rgba(ink, 0.18); ctx.fillRect(72, 1740, W - 144, 8); ctx.fillStyle = ink; ctx.fillRect(72, 1740, (W - 144) * pr, 8); }
-  ctx.font = fnt('gs', 30); drawTracked(fmt(t), 72, 1820, 4, 'left'); drawTracked((a ? (secName(a.sec) || '') : 'INTRO').toUpperCase(), W - 72, 1820, 4, 'right');
-  ctx.restore();
+  const pl = palOf('poster'); const sec = curSec(t); const cu = cutAt(t); const flip = isChorus(sec) && pl.n !== 'Schwarz' && (Math.floor(cu.i) % 2 === 1);
+  const bg = flip ? pl.ink : pl.bg, ink = flip ? pl.bg : pl.ink; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const pu = punchAt(t); ctx.save(); ctx.translate(SAFE.cx, SAFE.cy); const s = 1 + pu * 0.025; ctx.scale(s, s); ctx.translate(-SAFE.cx, -SAFE.cy);
+  drawChunkText(t, { font: 'clash', max: 320, up: true, ink: ink }); ctx.restore();
 }
 
 /* ================= Stil: SAISONAL ================= */
 function drawSaison(t, L){
-  const o = occ(); const c = curIdx(L, t); const a = c >= 0 ? L[c] : null; const im = imgFor(a ? a.sec : 0); const el = imgEl(im);
+  const o = occ(); const sec = curSec(t); const im = imgFor(sec); const el = imgEl(im);
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, o.bg[0]); g.addColorStop(1, o.bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (el){ const st = a ? secStartT(L, a.sec, t) : 0; const pr = clamp((t - st) / 30); drawCover(ctx, el, 0, 0, W, H, 1.06 + pr * 0.08 * moodK(), 0.5, 0.45);
-    if (o.dark){ ctx.fillStyle = 'rgba(0,0,0,' + (0.32 + S.dark * 0.7).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); } else { ctx.fillStyle = rgba(o.bg[0], 0.5 + S.dark * 0.4); ctx.fillRect(0, 0, W, H); } }
-  else { ctx.save(); ctx.globalCompositeOperation = o.dark ? 'screen' : 'multiply'; const x = W / 2 + Math.sin(t * 0.08) * 300, y = H * 0.42 + Math.cos(t * 0.06) * 260; const g2 = ctx.createRadialGradient(x, y, 0, x, y, 1100); g2.addColorStop(0, rgba(o.acc, o.dark ? 0.35 : 0.22)); g2.addColorStop(1, rgba(o.acc, 0)); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H); ctx.restore(); }
-  if (el && o.dark){ const gb = ctx.createLinearGradient(0, 640, 0, 1300); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(0.5, 'rgba(0,0,0,0.35)'); gb.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gb; ctx.fillRect(0, 640, W, 660); }
-  seasonFx(t, c);
-  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; const fk = o.font;
-  if (!a){ if (S.intro){ const first = L[0]; const q = clamp(t / 1) * (first ? clamp((first.start - t) / 0.5) : 1); const tt = UP(P.title || 'Lyric Video'); const fs = fitFont(tt, fk, 920, 140 * S.txt, 60);
-      ctx.globalAlpha = q; ctx.textAlign = 'center'; ctx.font = fnt(fk, fs); ctx.fillStyle = o.ink; if (o.dark){ ctx.shadowColor = rgba(o.acc, 0.6); ctx.shadowBlur = 40; } ctx.fillText(tt, W / 2, 940); ctx.shadowBlur = 0;
-      ctx.font = fnt('gsM', 34); ctx.fillStyle = rgba(o.ink, 0.7); drawTracked((P.artist || '').toUpperCase(), W / 2, 1030, 8, 'center'); } }
-  else {
-    const ws = a.words.map(UP); let fs = 104 * S.txt, wr = wrapWords(ws, fk, fs, 900); while (wr.rows.length > 3 && fs > 60){ fs -= 4; wr = wrapWords(ws, fk, fs, 900); }
-    const endT = a.next === Infinity ? a.end + 1.5 : Math.min(a.next, a.end + 2); const outQ = clamp((t - (endT - 0.4)) / 0.4); const lh = fs * 1.2; const y0 = 960 - (wr.rows.length - 1) * lh / 2 + fs * 0.35 - outQ * 50;
-    ctx.font = fnt(fk, fs); ctx.fillStyle = o.ink; if (o.dark){ ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 4; } else { ctx.shadowColor = rgba(o.bg[0], 0.9); ctx.shadowBlur = 30; }
-    wr.rows.forEach((r, ri) => { let x = W / 2 - r.w / 2; r.idx.forEach(j => { const p = easeOut(clamp((t - a.wt[j] + 0.08) / 0.4)); ctx.globalAlpha = p * (1 - outQ); ctx.fillText(ws[j], x, y0 + ri * lh + (1 - p) * 26); x += ctx.measureText(ws[j]).width + wr.sp; }); });
-    ctx.shadowBlur = 0; ctx.globalAlpha = 0.6 * (1 - outQ); ctx.font = fnt('gsM', 26); ctx.fillStyle = o.ink; drawTracked(((P.title || '') + (P.artist ? '  ·  ' + P.artist : '')).toUpperCase(), W / 2, 1760, 9, 'center');
-  }
-  ctx.restore(); if (o.dark) vignette(0.4); grain(t, 0.08);
+  if (el){ imgBg(t, el, 0.7); if (o.dark){ ctx.fillStyle = 'rgba(0,0,0,' + (0.3 + S.dark * 0.7).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); textShade(0.35); } else { ctx.fillStyle = rgba(o.bg[0], 0.5 + S.dark * 0.4); ctx.fillRect(0, 0, W, H); } }
+  else { const pu = punchAt(t); ctx.save(); ctx.globalCompositeOperation = o.dark ? 'screen' : 'multiply'; const x = W / 2 + Math.sin(t * 0.08) * 300, y = H * 0.42 + Math.cos(t * 0.06) * 260; const g2 = ctx.createRadialGradient(x, y, 0, x, y, 1100 * (1 + pu * 0.05)); g2.addColorStop(0, rgba(o.acc, o.dark ? 0.35 : 0.22)); g2.addColorStop(1, rgba(o.acc, 0)); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  seasonFx(t, 0);
+  drawChunkText(t, { font: o.font, max: 250, up: S.upper, ink: o.ink, shadow: o.dark ? 'rgba(0,0,0,0.55)' : rgba(o.bg[0], 0.9), sb: 36 });
+  if (o.dark) vignette(0.4); grain(t, 0.07);
 }
 
 /* ================= Haupt-Zeichnen ================= */
@@ -1457,7 +1387,7 @@ function chkOpen(i, mode){ $('dr-timing').querySelector('.in').scrollTop = 0; ch
 function chkClose(){ chkStop(); $('tChk').classList.add('hide'); $('tMain').classList.remove('hide'); renderTiming(); }
 function chkStop(){ if (chk.playing){ audio.pause(); chk.playing = false; } chk.stopAt = null; }
 function renderChk(){ const l = lines[chk.i]; if (!l) return; $('chkTitle').textContent = chk.mode === 'all' ? 'Alles selbst tippen' : 'Zeile prüfen'; $('chkNo').textContent = (chk.i + 1) + ' / ' + lines.length;
-  $('chkHint').textContent = chk.mode === 'all' ? 'Tippe „Jetzt“ genau dann, wenn eine Zeile beginnt. HOOK springt automatisch zur nächsten.' : 'Tippe „Jetzt“, wenn die Zeile beginnt. Weiter tippen setzt die nächsten Wörter einzeln.';
+  $('chkHint').textContent = chk.mode === 'all' ? 'Tippe, wenn eine Zeile beginnt' : 'Tippe, wenn die Zeile beginnt';
   $('chkText').innerHTML = l.text.split(/\s+/).filter(Boolean).map((w, j) => '<span data-j="' + j + '">' + esc(w) + '</span>').join(' '); $('chkOk').classList.toggle('hide', chk.mode === 'all'); }
 function chkPlay(){ const l = lines[chk.i]; if (!l || !audioReady) return; let from;
   if (chk.mode === 'all'){ const prev = lines.slice(0, chk.i).reverse().find(q => q.t != null); from = l.t != null ? l.t - 2.5 : prev ? prev.t + 0.5 : 0; chk.stopAt = null; }
@@ -1481,7 +1411,7 @@ function chkTick(){ if (curDr !== 'timing' || $('tChk').classList.contains('hide
 
 /* ---------- Look ---------- */
 let tileT = null;
-function renderLook(){ const st = STY[S.style]; const pl = palOf(); $('lkName').textContent = st.n + (S.style === 'saison' ? ' · ' + occ().n : pl ? ' · ' + pl.n : ''); $('lkBadge').textContent = S.auto ? 'AUTO' : 'EIGENE WAHL'; $('lkWhy').textContent = (S.auto && P.why ? P.why + ' – ' : '') + st.d;
+function renderLook(){ const st = STY[S.style]; const pl = palOf(); $('lkName').textContent = st.n + (S.style === 'saison' ? ' · ' + occ().n : pl ? ' · ' + pl.n : ''); 
   if (!$('lkTiles').children.length) $('lkTiles').innerHTML = STY_ORDER.map(k => '<button class="lt" data-st="' + k + '"><canvas width="168" height="298"></canvas><span>' + STY[k].n + '</span></button>').join('');
   document.querySelectorAll('#lkTiles .lt').forEach(b => b.classList.toggle('on', b.dataset.st === S.style));
   $('lkPals').innerHTML = st.pals.map((p, i) => '<button class="pal' + (i === ((S.pal % st.pals.length) + st.pals.length) % st.pals.length ? ' on' : '') + '" data-i="' + i + '"><i style="background:linear-gradient(135deg,' + p.c[0] + ',' + p.c[1] + ')"></i>' + esc(p.n) + '</button>').join('');
@@ -1503,7 +1433,7 @@ function onImgsChanged(){ if (curDr === 'look'){ renderStrip(); clearTimeout(til
 
 /* ---------- Export ---------- */
 function renderExport(){ setSeg('segFmt', S.fmt); setSeg('segLen', S.len); setSeg('segQ', S.exQ); setSeg('segClip', S.clipLen);
-  const h = bestHook(S.clipLen); $('xHook').textContent = !getTimeline().length ? 'Noch kein Timing – bitte zuerst unter „Timing“ starten.' : S.len === 'hook' ? (h ? 'Hook: ' + fmt(h.st) + '–' + fmt(h.en) + ' · ' + h.sec + (h.text ? ' – „' + h.text.slice(0, 40) + (h.text.length > 40 ? '…' : '') + '“' : '') : '') : 'Ganzer Song: ' + fmt(duration);
+  const h = bestHook(S.clipLen); $('xHook').textContent = !getTimeline().length ? 'Noch kein Timing – bitte zuerst unter „Timing“ starten.' : S.len === 'hook' ? (h ? 'Hook ' + fmt(h.st) + '–' + fmt(h.en) + ' · ' + h.sec : '') : 'Ganzer Song: ' + fmt(duration);
   $('xAdv').classList.toggle('hide', !(S.adv && S.adv.on)); $('xAdv').textContent = 'Adventskalender aktiv: Türchen ' + advDay() + ' wird eingeblendet.';
   $('qHint').textContent = S.exQ === 'rt' ? 'Echtzeit: Video wird live aufgenommen (Song läuft einmal durch). Nur nutzen, wenn Standard nicht klappt.' : S.exQ === '60' ? 'Flüssiger, dauert etwa doppelt so lange.' : 'Bild für Bild, schärfste Qualität – schneller als Echtzeit.'; }
 let results = [];
@@ -1526,7 +1456,6 @@ async function doPack(){ if (!canExport()) return; if (S.exQ === 'rt' || offBad 
 function goMore(p){ document.querySelectorAll('#dr-more .mp').forEach(x => x.classList.toggle('hide', x.dataset.p !== p)); renderMore(); $('dr-more').querySelector('.in').scrollTop = 0; }
 function renderMore(){ $('rTxt').value = S.txt; setTg('tgUpper', S.upper); $('rDark').value = S.dark; setTg('tgIntro', S.intro); setTg('tgProg', S.prog);
   setTg('tgAdv', S.adv.on); $('rDay').value = S.adv.day || 0; $('vDay').textContent = S.adv.day ? 'Türchen ' + S.adv.day : 'Heute (' + advDay() + ')'; if (document.activeElement !== $('inAlbum')) $('inAlbum').value = S.adv.album || ''; $('inRel').value = S.adv.rel || '';
-  $('advSum').textContent = S.adv.on ? 'Aktiv · Türchen ' + advDay() : 'Türchen-Overlay für tägliche Videos';
   if (document.activeElement !== $('inGroq')) $('inGroq').value = G.groqKey || ''; if (document.activeElement !== $('inPoll')) $('inPoll').value = G.pollKey || ''; renderLog(); $('verTxt').textContent = HOOK_VER; }
 function renderSet(){ if (document.activeElement !== $('inGroq2')) $('inGroq2').value = G.groqKey || ''; if (document.activeElement !== $('inPoll2')) $('inPoll2').value = G.pollKey || ''; $('verTxt2').textContent = HOOK_VER; }
 function renderLog(){ $('logCount').textContent = logBuf.length ? '· ' + logBuf.length : ''; $('logList').innerHTML = logBuf.length ? logBuf.slice().reverse().slice(0, 25).map(e => '<div class="log"><b>' + esc(e.m) + (e.n > 1 ? ' (' + e.n + '×)' : '') + '</b>' + esc(e.t + ' · ' + e.k + ' · v' + e.v) + '</div>').join('') : '<p class="hint">Keine Fehler aufgezeichnet.</p>'; }
@@ -1623,6 +1552,8 @@ function bind(){
   // Export
   bindSeg('segFmt', v => { S.fmt = v; save(); renderExport(); }); bindSeg('segLen', v => { S.len = v; save(); renderExport(); }); bindSeg('segQ', v => { S.exQ = v; save(); renderExport(); }); bindSeg('segClip', v => { S.clipLen = +v; save(); renderExport(); });
   $('xMoreBtn').addEventListener('click', () => { $('xMore').classList.toggle('hide'); });
+  $('lkMoreBtn').addEventListener('click', () => { $('lkMore').classList.toggle('hide'); });
+  $('tMoreBtn').addEventListener('click', () => { $('tMore').classList.toggle('hide'); });
   $('btnMake').addEventListener('click', doMake); $('btnPack').addEventListener('click', doPack);
   $('btnThumb').addEventListener('click', async () => { const b = await makeThumb(); showResults([{ blob: b, name: baseName() + '-thumbnail.jpg' }]); });
   $('btnLrc').addEventListener('click', () => { if (!getTimeline().length) return toast('Erst das Timing starten'); showResults([{ blob: new Blob([makeLRC()], { type: 'text/plain' }), name: baseName() + '.lrc' }, { blob: new Blob([makeSRT()], { type: 'text/plain' }), name: baseName() + '.srt' }]); });
