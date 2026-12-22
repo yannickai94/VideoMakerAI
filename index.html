@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HOOK">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#2B2A4A">
 <title>HOOK – Lyric Video Studio</title>
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -230,9 +230,27 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px}in
 .menu .mb{border-radius:30px;background:rgba(44,44,46,.96)}.menu .mb button{font:400 18px var(--f)}.menu .mc{border-radius:27px;background:rgba(44,44,46,.96)}
 .btn{white-space:nowrap}.two .btn{padding:0 8px;font-size:15.5px}body.dopen .tools{background:rgba(58,58,62,.88)}
 button:active{opacity:.7}
+
+/* ===== 7.2: farbiger Hintergrund, volle Höhe, sauberes Raster ===== */
+:root{--gap:0px;--bg:#2B2A4A;--base:linear-gradient(180deg,#3A3766 0%,#2E2C52 45%,#2B2A4A 100%);--tx2:rgba(240,238,255,.76);--tx3:rgba(240,238,255,.6);--fill:rgba(255,255,255,.12);--fill2:rgba(255,255,255,.2);--line:rgba(255,255,255,.13);--glass:rgba(90,86,140,.42);--sheet:rgba(58,55,98,.9)}
+html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:100lvh}
+.view,.full,.menu,.exov{bottom:calc(-1*var(--gap))}
+.fab{bottom:calc(22px + var(--sb) - var(--gap))}.tools{bottom:calc(max(14px,var(--sb) - 8px) - var(--gap))}.dr{bottom:calc(8px - var(--gap))}
+#amb{display:block;inset:-28%;width:156%;height:156%;opacity:.6;mix-blend-mode:screen;filter:blur(55px) saturate(1.5)}
+#vLib>*{position:relative;z-index:1}#vLib>.fab{position:fixed;z-index:5}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.card{display:block;width:100%;min-width:0}
+.card .th{box-shadow:0 14px 34px rgba(12,10,40,.35),inset 0 0 0 .5px rgba(255,255,255,.14);background-color:#4A4680}
+.th .tt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:34px 14px 14px;font:italic 500 27px/1.08 "Boska",serif;color:#fff;overflow-wrap:break-word;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.dr{background:var(--sheet)}.full,.exov{background:var(--base)}.toast,.menu .mb,.menu .mc{background:rgba(76,72,124,.96)}.menu{background:rgba(20,18,45,.5)}
+.ring b{background:#403D6C}.lt.on canvas{box-shadow:0 0 0 2px #3F3C6B,0 0 0 4.5px #fff}body.dopen .tools{background:rgba(92,88,144,.92)}
+.fab{box-shadow:0 10px 34px rgba(12,10,40,.4)}#cv{box-shadow:0 24px 60px rgba(12,10,40,.45)}
+.toast{opacity:0;visibility:hidden;transform:translate(-50%,-24px);transition:transform .3s,opacity .25s,visibility .3s}.toast.on{opacity:1;visibility:visible}
+.dr{visibility:hidden;box-shadow:var(--rim);transition:transform .38s cubic-bezier(.2,.9,.25,1),visibility .38s}.dr.on{visibility:visible;box-shadow:var(--rim),0 -10px 50px rgba(12,10,40,.35)}
 </style>
 </head>
 <body>
+<canvas id="amb" width="18" height="32"></canvas>
+<div id="probe" style="position:fixed;inset:0;visibility:hidden;pointer-events:none"></div>
 <!-- ===== Bibliothek ===== -->
 <section class="view on" id="vLib">
   <div class="lh"><span class="wm">HOOK</span><button class="ib" id="btnSet" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
@@ -246,7 +264,6 @@ button:active{opacity:.7}
 
 <!-- ===== Editor ===== -->
 <section class="view" id="vEd">
-  <canvas id="amb" width="18" height="32" style="position:fixed;z-index:0"></canvas>
   <div class="eb">
     <button class="ib" id="btnBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="t"><b id="edTitle">Song</b><small id="edSub"></small></div>
@@ -403,7 +420,7 @@ button:active{opacity:.7}
 <input type="file" id="fBak" hidden>
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '7.1'; let logBuf = []; const logSeen = new Set();
+const HOOK_VER = '7.2'; let logBuf = []; const logSeen = new Set();
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -1175,7 +1192,10 @@ async function renderLib(){
   const when = ts => { if (!ts) return ''; const d = new Date(ts), n = new Date(); const dd = Math.round((new Date(n.toDateString()) - new Date(d.toDateString())) / 864e5); return dd === 0 ? 'heute' : dd === 1 ? 'gestern' : dd < 7 ? ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
   const st = q => q.status === 'ok' ? '<span class="st ok">Fertig</span>' : q.status === 'warn' ? '<span class="st warn">' + (q.unsure || '') + (q.unsure === 1 ? ' Zeile' : ' Zeilen') + ' prüfen</span>' : q.status === 'wip' ? '<span class="st dr">In Arbeit</span>' : '<span class="st dr">Entwurf</span>';
   $('libGrid').innerHTML = list.map(q => '<button class="card" data-id="' + q.id + '"><div class="th" id="th-' + q.id + '">' + st(q) + '</div><div class="mt"><b>' + esc(q.name || 'Ohne Titel') + '</b><small>' + esc((STY[q.style] ? STY[q.style].n : 'Lyric Video') + ' · ' + when(q.upd)) + '</small></div></button>').join('');
-  for (const q of list){ let u = thumbURLs[q.id]; if (!u){ const b = await rawGet('p:' + q.id + ':thumb'); if (b instanceof Blob){ u = URL.createObjectURL(b); thumbURLs[q.id] = u; } } const el = $('th-' + q.id); if (el && u) el.style.backgroundImage = 'url(' + u + ')'; else if (el) el.style.background = 'linear-gradient(160deg,#3a3260,#17181A)'; }
+  const HUE = [['#7A5CFF','#E0609B'],['#2F7BFF','#46C2C2'],['#FF7A59','#C2408F'],['#1FA38A','#4C6FFF'],['#B65CFF','#5A6BFF']]; let amb = false;
+  for (const q of list){ let u = thumbURLs[q.id], own = true; if (!u){ let b = await rawGet('p:' + q.id + ':thumb'); if (!(b instanceof Blob)){ own = false; b = await rawGet('p:' + q.id + ':img:sec0') || await rawGet('p:' + q.id + ':cover'); } if (b instanceof Blob && !/^video/.test(b.type)){ u = URL.createObjectURL(b); if (own) thumbURLs[q.id] = u; } }
+    const el = $('th-' + q.id); if (!el) continue; const h = HUE[hashStr(q.id + (q.name || '')) % HUE.length]; el.style.backgroundImage = u ? (own ? '' : 'linear-gradient(rgba(20,16,50,.3),rgba(20,16,50,.3)),') + 'url(' + u + ')' : 'linear-gradient(155deg,' + h[0] + ',' + h[1] + ')'; if (!u || !own) el.insertAdjacentHTML('beforeend', '<span class="tt" style="font-size:' + Math.max(13, Math.min(28, Math.floor(280 / Math.max.apply(null, (q.name || 'Ohne Titel').split(/\s+/).map(w => w.length))))) + 'px">' + esc(q.name || 'Ohne Titel') + '</span>');
+    if (!amb){ amb = true; const x = $('amb').getContext('2d'); if (u){ const im = new Image(); im.onload = () => { if (view === 'lib') x.drawImage(im, 0, 0, 18, 32); }; im.src = u; } else { const g = x.createLinearGradient(0, 0, 18, 32); g.addColorStop(0, h[0]); g.addColorStop(1, h[1]); x.fillStyle = g; x.fillRect(0, 0, 18, 32); } } }
 }
 function resetProject(){ audio.pause(); ld.stop = true; resetDecks(); loopR = null; for (const k in MED){ try { URL.revokeObjectURL(MED[k].url); } catch (e) {} delete MED[k]; } mver++; S = JSON.parse(JSON.stringify(DEF)); P = newP(); lines = []; ana = null; pcm48 = null; secCatCache = null; asrCache = null; tlCache = null; grpCache = null; chCache = null; shKey = ''; hkKey = ''; bump(); }
 async function openProject(id){
@@ -1428,7 +1448,9 @@ function makeIcon(){ try { const c = mkC(180, 180), x = c.getContext('2d'); cons
     const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.appendChild(l); } catch (e) {} }
 
 /* ================= Start ================= */
-async function init(){
+/* iOS 26 (Home-Bildschirm): Ansicht endet sonst um die Statusleiste zu früh */
+function fixGap(){ const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches; const g = sa && innerHeight > innerWidth ? screen.height - $('probe').getBoundingClientRect().height : 0; document.documentElement.style.setProperty('--gap', (g > 1 && g < 90 ? Math.round(g) : 0) + 'px'); }
+async function init(){ fixGap(); [300, 1200].forEach(t => setTimeout(fixGap, t)); addEventListener('resize', fixGap); addEventListener('pageshow', fixGap);
   bind(); await loadGlobal(); renderLib(); requestAnimationFrame(loop);
   const fl = Object.keys(FONTS).map(k => document.fonts ? document.fonts.load(fnt(k, 100), 'AaÄß') : Promise.resolve());
   Promise.all(fl).catch(() => {}).then(() => { fontsOK++; chLayCache.clear(); bump(); makeIcon(); });
