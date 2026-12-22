@@ -244,6 +244,10 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
 .dr{background:var(--sheet)}.full,.exov{background:var(--base)}.toast,.menu .mb,.menu .mc{background:rgba(76,72,124,.96)}.menu{background:rgba(20,18,45,.5)}
 .ring b{background:#403D6C}.lt.on canvas{box-shadow:0 0 0 2px #3F3C6B,0 0 0 4.5px #fff}body.dopen .tools{background:rgba(92,88,144,.92)}
 .fab{box-shadow:0 10px 34px rgba(12,10,40,.4)}#cv{box-shadow:0 24px 60px rgba(12,10,40,.45)}
+.warnb{background:rgba(255,159,10,.22);color:#FFC36B}
+.ig{position:fixed;inset:0 0 calc(-1*var(--gap));z-index:75;background:#000;display:none}.ig.on{display:block}.ig video{width:100%;height:100%;object-fit:cover}.igs{position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+.igr{position:absolute;right:12px;bottom:calc(96px + var(--sb));display:grid;gap:24px}.igr svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.igb{position:absolute;left:16px;right:76px;bottom:calc(34px + var(--sb));color:#fff;pointer-events:none}.igb b{font:600 15px var(--f)}.igb p{font:400 14px/1.35 var(--f);margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.igb span{font:400 13px var(--f)}.ig .ib{position:absolute;left:16px;top:calc(var(--st) + 8px)}
 .toast{opacity:0;visibility:hidden;transform:translate(-50%,-24px);transition:transform .3s,opacity .25s,visibility .3s}.toast.on{opacity:1;visibility:visible}
 .dr{visibility:hidden;box-shadow:var(--rim);transition:transform .38s cubic-bezier(.2,.9,.25,1),visibility .38s}.dr.on{visibility:visible;box-shadow:var(--rim),0 -10px 50px rgba(12,10,40,.35)}
 </style>
@@ -301,6 +305,7 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
   <div id="tMain">
     <div class="dh"><h3>Timing</h3></div>
     <div class="stat"><span class="ring" id="tRing"><b id="tPct">–</b></span><p id="tStat"><b>Noch nicht getimt</b>Tippe auf „KI-Timing“</p></div>
+    <button class="btn pri hide" id="btnChk"></button>
     <canvas id="tlCv"></canvas>
     <div class="two"><button class="btn" id="btnAiTime">KI-Timing neu</button><button class="btn" id="btnTapAll">Selbst tippen</button></div>
     <p class="hint" id="aiStat"></p>
@@ -351,6 +356,7 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
     <div class="seg" id="segLen" style="margin-top:10px"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button><button data-v="full">Ganz</button></div>
     <button class="hookrow" id="hkRow"><span class="pl sm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hx"><b id="hkT"></b><small id="hkS"></small></span></button>
     <p class="hint" id="xWait"></p>
+    <button class="btn warnb hide" id="xChk"></button>
     <button class="btn pri" id="btnMake">Video erstellen</button>
     <button class="btn" id="btnTri">3 Hook-Varianten erstellen</button>
   </div>
@@ -360,7 +366,7 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
     <video id="resVid" playsinline controls loop style="margin-top:10px"></video>
     <button class="btn pri" id="btnShare">Teilen / In Fotos sichern</button>
     <div class="cap" id="capBox"><div class="dh"><h4>Caption</h4><button class="btn sm" id="capNew">Neu</button></div><p id="capT"></p><button class="btn" id="capCopy">Caption kopieren</button></div>
-    <button class="btn" id="btnCover">Titelbild sichern</button>
+    <div class="two"><button class="btn" id="btnIg">Reel-Vorschau</button><button class="btn" id="btnCover">Titelbild</button></div>
   </div>
 </div></div>
 
@@ -410,6 +416,9 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
   </div>
 </div>
 
+<div class="ig" id="ig"><video id="igV" playsinline loop></video><div class="igs"></div>
+  <div class="igr"><svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.500 2.500c0 6.100-8.500 11.200-8.500 11.200z"/></svg><svg viewBox="0 0 24 24"><path d="M20.500 11.700a8.300 8.300 0 0 1-12 7.500L3.500 20.500l1.400-4.700a8.300 8.300 0 1 1 15.600-4.100z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3.500L10.500 14M21 3.500l-6.500 17-4-6.500-7-3.500z"/></svg><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></div>
+  <div class="igb"><b id="igN"></b><p id="igC"></p><span id="igS"></span></div><button class="ib" id="igX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <!-- Menüs, Export, Toast -->
 <div class="menu" id="menu"><div style="width:100%;max-width:480px"><div class="mb" id="menuBox"></div><button class="btn mc" id="menuX">Abbrechen</button></div></div>
 <div class="exov" id="exOv"><div id="exHold"></div><div class="expct" id="exPct">0 %</div><div class="exbar"><i id="exBar"></i></div><div class="ext" id="exT"></div><button class="btn sm" id="exCancel" style="margin-top:6px">Abbrechen</button></div>
@@ -420,7 +429,7 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
 <input type="file" id="fBak" hidden>
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '7.2'; let logBuf = []; const logSeen = new Set();
+const HOOK_VER = '7.3'; let logBuf = []; const logSeen = new Set();
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -839,7 +848,7 @@ async function aiTime(st){
 const cv = $('cv'); const ctx = cv.getContext('2d');
 const STY = {
   kino:   { n:'Kino', font:'boska', max:262,
-    pals:[{ n:'Klassik', ink:'#F6F1E8', g:null, c:['#F2EDE4','#3A3A3A'] }, { n:'Nachtblau', ink:'#E3EBFF', g:'#1C3E9A', c:['#DCE6FF','#1C3E9A'] }, { n:'Sepia', ink:'#F8E8CC', g:'#9A6A33', c:['#F3E2C4','#9A6A33'] }, { n:'Rot', ink:'#FFE8E0', g:'#9A2424', c:['#FFE3DA','#9A2424'] }] },
+    pals:[{ n:'Klassik', ink:'#F6F1E8', acc:'#FFC978', g:null, c:['#F2EDE4','#3A3A3A'] }, { n:'Nachtblau', ink:'#E3EBFF', acc:'#8FC1FF', g:'#1C3E9A', c:['#DCE6FF','#1C3E9A'] }, { n:'Sepia', ink:'#F8E8CC', acc:'#FFBE55', g:'#9A6A33', c:['#F3E2C4','#9A6A33'] }, { n:'Rot', ink:'#FFE8E0', acc:'#FF9A80', g:'#9A2424', c:['#FFE3DA','#9A2424'] }] },
   fluss:  { n:'Fluss', font:'satoshi', max:236,
     pals:[{ n:'Aus dem Bild', img:1, c:['#6C5CE7','#FF5FA2','#2D9CDB'] }, { n:'Nacht', c:['#3B2F8F','#1E6BFF','#B44DFF'] }, { n:'Glut', c:['#FF5E3A','#FF2D87','#7A1FA2'] }, { n:'Ozean', c:['#00A99D','#1F4FFF','#0B2A5B'] }, { n:'Mono', c:['#5A5A62','#9A9AA4','#1E1E22'] }] },
   poster: { n:'Poster', font:'clash', max:300, up:1,
@@ -951,14 +960,16 @@ function chunkLay(c, fk, maxFs, up){ const key = c.a.i + ':' + c.idx[0] + '|' + 
   const ws = c.idx.map(j => { const w = String(c.a.words[j]).replace(/[,;:]+$/, ''); return up ? w.toLocaleUpperCase('de-DE') : w; }); let fs = maxFs, wr = null; const mr = W > H ? 2 : Math.min(3, ws.length);
   for (; fs >= 60; fs -= 4){ wr = wrapWords(ws, fk, fs, SAFE.w); if (wr.rows.length <= mr && wr.rows.length * fs * 1.04 <= SAFE.h && wr.rows.every(x => x.w <= SAFE.w)) break; }
   ctx.font = fnt(fk, fs); r = { ws: ws, wr: wr, fs: fs, lh: fs * 1.04, ww: ws.map(w => ctx.measureText(w).width) }; if (chLayCache.size > 600) chLayCache.clear(); chLayCache.set(key, r); return r; }
-function drawText(t, o){
+let emC = null, emK = '';
+function emSet(){ const k = ver + '|' + (P.reg && P.reg.em ? P.reg.em.length : 0); if (emC && emK === k) return emC; let w = P.reg && P.reg.em; if (!w || !w.length){ const c = {}; lines.forEach(l => l.text.split(/\s+/).forEach(x => { x = normW(x); if (x.length >= 6) c[x] = (c[x] || 0) + 1; })); w = Object.keys(c).filter(x => c[x] > 1).sort((a, b) => c[b] - c[a]).slice(0, 8); } emC = new Set(w); emK = k; return emC; }
+function drawText(t, o){ const EM = o.acc ? emSet() : null;
   const C = buildChunks(), k = chunkAt(t); if (k < 0) return; const fst = exportRange ? exportRange.fk : -1;
   const one = (c, alpha, dy) => { const Y = chunkLay(c, o.font, Math.round(o.max * S.txt * (W > H ? 0.86 : 1)), o.up); const E = c.idx.map((gj, j) => c.k === fst && j === 0 ? 1 : easeOut(clamp((t - c.a.wt[gj] + 0.05) / 0.22)));
     const rows = Y.wr.rows, rE = rows.map(r => Math.max.apply(null, r.idx.map(j => E[j]))); const vh = rE.reduce((a, b) => a + b, 0) * Y.lh; let y = SAFE.cy - vh / 2 + dy;
     ctx.font = fnt(o.font, Y.fs); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = o.ink;
     rows.forEach((r, ri) => { if (rE[ri] <= 0) return; let vw = 0; r.idx.forEach((j, q) => { vw += (Y.ww[j] + (q ? Y.wr.sp : 0)) * E[j]; }); let x = SAFE.cx - vw / 2;
-      r.idx.forEach((j, q) => { const e = E[j]; if (e <= 0) return; x += q ? Y.wr.sp * e : 0; const cx = x + Y.ww[j] * e / 2, by = y + Y.fs * 0.8 + (1 - e) * 14; ctx.save(); ctx.globalAlpha = alpha * clamp(e * 1.5 - 0.3); ctx.translate(cx, by); const z = 0.93 + 0.07 * e; ctx.scale(z, z);
-        if (o.shadow){ ctx.shadowColor = o.shadow; ctx.shadowBlur = 34; ctx.shadowOffsetY = 3; } ctx.fillText(Y.ws[j], -Y.ww[j] / 2, 0); ctx.restore(); x += Y.ww[j] * e; });
+      r.idx.forEach((j, q) => { const e = E[j]; if (e <= 0) return; x += q ? Y.wr.sp * e : 0; const cx = x + Y.ww[j] * e / 2, by = y + Y.fs * 0.8 + (1 - e) * 14; ctx.save(); ctx.globalAlpha = alpha * clamp((e - 0.62) / 0.34); ctx.translate(cx, by); const z = 0.93 + 0.07 * e; ctx.scale(z, z);
+        if (o.shadow){ ctx.shadowColor = o.shadow; ctx.shadowBlur = 34; ctx.shadowOffsetY = 3; } if (EM) ctx.fillStyle = EM.has(normW(Y.ws[j])) ? o.acc : o.ink; ctx.fillText(Y.ws[j], -Y.ww[j] / 2, 0); ctx.restore(); x += Y.ww[j] * e; });
       y += rE[ri] * Y.lh; }); };
   const c = C[k]; if (k > 0 && k !== fst){ const pv = C[k - 1], q = clamp((t - c.st + 0.05) / 0.1); if (q < 1 && c.st - pv.en < 0.05) one(pv, 1 - q, -q * 24); }
   if (t < c.en){ const nx = C[k + 1]; const out = nx && nx.st - c.en < 0.05 ? 0 : clamp((t - c.en + 0.18) / 0.18); one(c, 1 - out, -out * 18); }
@@ -968,17 +979,21 @@ function glowBg(c, t, base){ ctx.fillStyle = base; ctx.fillRect(0, 0, W, H); con
   c.forEach((col, i) => { const x = W / 2 + Math.sin(t * (0.16 + i * 0.05) * m + i * 2.1) * W * 0.45, y = H / 2 + Math.cos(t * (0.12 + i * 0.04) * m + i * 1.3) * H * 0.4; const g = ctx.createRadialGradient(x, y, 0, x, y, R * (1 + pu * 0.08)); g.addColorStop(0, rgba(col, 0.8)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }); ctx.restore(); }
 
 /* ================= Die drei Looks ================= */
+/* Einheitliches Grading: kühle Schatten, warme Lichter – macht fremde Clips zu einem Film; Refrain-Start mit kurzem Lichtimpuls */
+function gradeAll(t, s, src){ if (!src) return; ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.34; const g = ctx.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, '#FFB47A'); g.addColorStop(0.5, '#8A7F86'); g.addColorStop(1, '#0E3B52'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  if (s.first && s.ch && !(CLIP && s.a <= CLIP[0] + 0.12)){ const f = 0.5 * Math.exp(-(t - s.a) * 8); if (f > 0.01){ ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(255,236,214,' + f.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); ctx.restore(); } } }
 function drawKino(t){ const pl = palOf('kino'), s = shotAt(t), src = srcOf(s);
   if (src){ ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); drawScene(ctx, t, W, H, src, s); } else glowBg([pl.g || '#33415E', mix(pl.g || '#33415E', '#000000', 0.5)], t, '#07080B');
   if (pl.g){ ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.62; ctx.fillStyle = pl.g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  gradeAll(t, s, src);
   ctx.fillStyle = 'rgba(0,0,0,' + (0.14 + S.dark * 0.6).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); textShade(0.42); vignette(0.32);
-  drawText(t, { font: 'boska', max: STY.kino.max, up: S.upper, ink: pl.ink, shadow: 'rgba(0,0,0,0.55)' }); grain(t, 0.1); }
+  drawText(t, { font: 'boska', max: STY.kino.max, up: S.upper, ink: pl.ink, acc: pl.acc, shadow: 'rgba(0,0,0,0.55)' }); grain(t, 0.1); }
 function drawFluss(t){ const pl = palOf('fluss'), s = shotAt(t), src = srcOf(s), pu = punchAt(t);
   if (src){ const B = blurOf(src); const z = 1.25 + pu * 0.05; ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(B, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.45; ctx.translate(W / 2, H / 2); ctx.rotate(0.5 + Math.sin(t * 0.2) * 0.35); const q = Math.hypot(W, H) / Math.min(W, H) * 1.1; ctx.drawImage(B, -W * q / 2, -H * q / 2, W * q, H * q); ctx.restore();
     if (!pl.img){ ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = 0.75; const a = t * 0.15, g = ctx.createLinearGradient(W / 2 - Math.cos(a) * W / 2, H / 2 - Math.sin(a) * H / 2, W / 2 + Math.cos(a) * W / 2, H / 2 + Math.sin(a) * H / 2); pl.c.forEach((c, i) => g.addColorStop(i / 2, c)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   } else { const c = pl.img ? STY.fluss.pals[1].c : pl.c; glowBg(c, t, mix(c[2], '#000000', 0.6)); }
   ctx.fillStyle = 'rgba(0,0,0,' + (0.16 + S.dark * 0.8).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); textShade(0.22);
-  drawText(t, { font: 'satoshi', max: STY.fluss.max, up: S.upper, ink: '#FFFFFF', shadow: 'rgba(0,0,0,0.28)' }); grain(t, 0.05); }
+  drawText(t, { font: 'satoshi', max: STY.fluss.max, up: S.upper, ink: '#FFFFFF', acc: '#FFE08A', shadow: 'rgba(0,0,0,0.28)' }); grain(t, 0.05); }
 let duo = null;
 function drawPoster(t){ const pl = palOf('poster'), s = shotAt(t), src = srcOf(s); const darkInk = lum(pl.ink) < 0.5;
   // Strophe: Szene in Plakatfarbe (Duoton) – Refrain: volle Farbfläche, die mit dem Schnitt umspringt
@@ -1008,9 +1023,9 @@ const arr = x => Array.isArray(x) ? x.map(String).map(y => y.trim()).filter(Bool
 async function regie(force){
   if (!lines.length) return null; if (!force && P.reg && P.reg.key === regKey() && P.reg.ai) return P.reg; const gs = groups(); const f = songFeat(); let R = { key: regKey(), ai: 0, scenes: {}, image: {} };
   if (G.groqKey){ try {
-    const sys = 'You are a music video director and social media editor. Reply with one JSON object only.\nKeys:\n"look": "kino" (cinematic footage, elegant serif; emotional, narrative songs) | "fluss" (blurred flowing colours; dreamy, romantic, chill) | "poster" (bold typography, flat colour; energetic, cheeky, club).\n"mood": "calm" | "mid" | "hot".\n"scenes": object, one entry per section id, each an array of 5 stock video search phrases. Each phrase: 2 to 4 plain English words, a concrete filmable shot that exists in stock libraries (subject + setting or light). Translate metaphors into images. Keep one consistent visual world over the whole song (time of day, colours, places); the chorus shows the most energetic shots. Prefer details, silhouettes, places and movement over faces looking at the camera. No text, logos, brands, celebrities or children.\n"image": object, one entry per section id, one English prompt (max 30 words) for a photorealistic still from the same visual world.\n"caption": Instagram caption in the language of the lyrics: first line is a hook of max 60 characters that makes sense alone, then 1 to 2 short lines, last line is a question. No hashtags, max 2 emojis, no claims about releases or streaming.\n"hashtags": 4 specific hashtags without #.';
+    const sys = 'You are a music video director and social media editor. Reply with one JSON object only.\nKeys:\n"look": "kino" (cinematic footage, elegant serif; emotional, narrative songs) | "fluss" (blurred flowing colours; dreamy, romantic, chill) | "poster" (bold typography, flat colour; energetic, cheeky, club).\n"mood": "calm" | "mid" | "hot".\n"scenes": object, one entry per section id, each an array of 5 stock video search phrases. Each phrase: 2 to 4 plain English words, a concrete filmable shot that exists in stock libraries (subject + setting or light). Translate metaphors into images. Keep one consistent visual world over the whole song (time of day, colours, places); the chorus shows the most energetic shots. Prefer details, silhouettes, places and movement over faces looking at the camera. No text, logos, brands, celebrities or children.\n"image": object, one entry per section id, one English prompt (max 30 words) for a photorealistic still from the same visual world.\n"keywords": 6 to 12 single words copied exactly from the lyrics that carry the emotion (nouns, verbs, adjectives; no filler words).\n"caption": Instagram caption in the language of the lyrics: first line is a hook of max 60 characters that makes sense alone, then 1 to 2 short lines, last line is a question. No hashtags, max 2 emojis, no claims about releases or streaming.\n"hashtags": 4 specific hashtags without #.';
     const usr = 'Title: ' + (P.title || '-') + '\nArtist: ' + (P.artist || '-') + '\nTempo: ' + (f.bpm || '?') + ' BPM\n\nSections:\n' + gs.map(g => '[id ' + g.id + ' | ' + g.name + ' | ' + g.cat + ']\n' + lines.filter(l => l.sec === g.secs[0]).slice(0, 12).map(l => l.text).join('\n')).join('\n\n').slice(0, 5000);
-    const x = await groqJSON(sys, usr); R.ai = 1; if (STY[x.look]) R.look = x.look; if (/^(calm|mid|hot)$/.test(x.mood)) R.mood = x.mood; gs.forEach(g => { const q = arr(x.scenes && x.scenes[g.id]).map(y => y.slice(0, 60)); if (q.length) R.scenes[g.id] = q.slice(0, 6); const im = x.image && x.image[g.id]; if (im) R.image[g.id] = String(im).slice(0, 300); });
+    const x = await groqJSON(sys, usr); R.ai = 1; R.em = arr(x.keywords).map(normW).filter(w => w.length > 2).slice(0, 14); if (STY[x.look]) R.look = x.look; if (/^(calm|mid|hot)$/.test(x.mood)) R.mood = x.mood; gs.forEach(g => { const q = arr(x.scenes && x.scenes[g.id]).map(y => y.slice(0, 60)); if (q.length) R.scenes[g.id] = q.slice(0, 6); const im = x.image && x.image[g.id]; if (im) R.image[g.id] = String(im).slice(0, 300); });
     if (x.caption) P.cap = { t: String(x.caption).slice(0, 700), h: arr(x.hashtags).slice(0, 5).map(y => '#' + y.replace(/[^\p{L}\p{N}_]/gu, '')).filter(y => y.length > 1) };
   } catch (e) { logErr('Warnung', 'KI-Regie: ' + (e && e.message)); } }
   const SQ = { xmas: ['christmas lights bokeh', 'snow falling night', 'candle flame dark', 'christmas tree lights', 'snowy street evening'], nye: ['fireworks night sky', 'sparkler hand night', 'champagne party', 'city skyline night', 'party confetti'], love: ['couple silhouette sunset', 'holding hands walking', 'dancing couple night', 'sunset beach waves', 'city lights bokeh'], night: ['neon street rain', 'night city driving', 'neon lights reflection', 'subway train night', 'city skyline night'], nature: ['ocean waves aerial', 'forest fog morning', 'mountain sunrise', 'rain window', 'clouds time lapse'], sad: ['rain window night', 'person walking alone', 'empty street night', 'ocean waves dark', 'foggy road'], party: ['concert crowd lights', 'club dancing lights', 'laser light show', 'dj hands mixer', 'party confetti'], hot: ['concert crowd lights', 'night city driving', 'laser light show', 'skateboarder street', 'neon lights abstract'], mid: ['city lights bokeh', 'sunset driving car', 'ocean waves sunset', 'person walking city', 'light leaks abstract'], calm: ['ocean waves sunset', 'fog forest aerial', 'candle flame dark', 'clouds time lapse', 'rain window'] };
@@ -1046,13 +1061,24 @@ async function aiImage(g, pid){ const l = ori() === 'l'; const pr = ((P.reg && P
 const ld = { on: false, n: 0, tot: 0, msg: '', stop: false, err: '' };
 function hookGroups(){ const r = getRange(); const x = []; getTimeline().forEach(a => { if (a.start >= r[0] - 0.1 && a.start < r[1]){ const g = groupOf(a.sec); if (x.indexOf(g) < 0) x.push(g); } }); return x; }
 const seen = {};
-async function oneClip(g, idx, pid){ const qs = (P.reg && P.reg.scenes[g]) || ['city lights night']; const ids = {}; P.med.forEach(m => { if (m.id) ids[m.id] = 1; });
-  for (let a = 0; a < 3; a++){ if (pid !== PID || ld.stop) return false; const q = qs[(idx + a) % qs.length]; const vs = (await pexSearch(q, 1)).filter(v => !ids[v.id] && !seen[v.id] && v.duration >= 4 && v.duration <= 45 && pexFiles(v).length); if (!vs.length) continue; const v = vs[Math.floor(Math.random() * Math.min(4, vs.length))]; seen[v.id] = 1; let f = null; try { f = await pexLoad(v); } catch (e) { logErr('Warnung', 'Clip: ' + (e && e.message)); } if (!f || pid !== PID) continue;
+/* KI-Auswahl: erst viele Treffer sammeln, dann wählt die KI die passendsten und einheitlichsten Clips */
+const pexC = {}; let PICK = {};
+const okClip = v => v.duration >= 4 && v.duration <= 45 && pexFiles(v).length;
+async function pexCached(q){ const k = ori() + q; if (!pexC[k]) pexC[k] = await pexSearch(q, 1); return pexC[k]; }
+async function pickClips(gids, pid){ PICK = {}; if (!G.groqKey || !gids.length || !P.reg) return; ld.msg = 'KI wählt Szenen aus …'; onMedia(); const by = {}, C = {}, qs = []; gids.forEach(g => { C[g] = []; (P.reg.scenes[g] || []).slice(0, 4).forEach(q => qs.push([g, q])); });
+  let p = 0; const w = async () => { while (p < qs.length && pid === PID && !ld.stop){ const [g, q] = qs[p++]; (await pexCached(q)).filter(v => okClip(v) && !seen[v.id]).slice(0, 7).forEach(v => { if (!by[v.id]){ by[v.id] = v; C[g].push(v.id); } }); } }; await Promise.all([w(), w(), w(), w()]); if (pid !== PID) return;
+  const slug1 = v => String(v.url || '').replace(/\/$/, '').split('/').pop().replace(/-?\d+$/, '').replace(/-/g, ' ').slice(0, 80);
+  const x = await groqJSON('You are a film editor. From the candidate stock clips pick the best ones per section. Reply with one JSON object: {"pick": {"<section id>": [5 clip ids, best first]}}. Judge by the clip titles: they must fit the lyrics of the section emotionally, look cinematic, and all picks together must feel like one film (same world, light, colours, season). Avoid office, business, medical, green screen, animated graphics, text, people talking to the camera, and near duplicates.', 'Song: ' + P.title + '\n\n' + gids.map(g => { const gr = groups().find(q => q.id === g); return '[section ' + g + ']\nLyrics: ' + lines.filter(l => gr && l.sec === gr.secs[0]).slice(0, 6).map(l => l.text).join(' / ') + '\nCandidates:\n' + C[g].map(i => i + ': ' + slug1(by[i])).join('\n'); }).join('\n\n').slice(0, 14000));
+  gids.forEach(g => { const ids = arr(x.pick && x.pick[g]).filter(i => by[i]); if (ids.length) PICK[g] = ids.map(i => by[i]); }); }
+async function oneClip(g, idx, pid){ while (PICK[g] && PICK[g].length){ const v = PICK[g].shift(); if (seen[v.id] || P.med.some(m => m.id === v.id)) continue; seen[v.id] = 1; let f = null; try { f = await pexLoad(v); } catch (e) {} if (pid !== PID || ld.stop) return false; if (f && await putMed({ k: newK(g, 'clip'), o: ori(), g: g, kind: 'clip', id: v.id, by: (v.user && v.user.name) || '', page: v.url || '', link: f.link }, f.blob, pid)) return true; }
+  const qs = (P.reg && P.reg.scenes[g]) || ['city lights night']; const ids = {}; P.med.forEach(m => { if (m.id) ids[m.id] = 1; });
+  for (let a = 0; a < 3; a++){ if (pid !== PID || ld.stop) return false; const q = qs[(idx + a) % qs.length]; const vs = (await pexCached(q)).filter(v => !ids[v.id] && !seen[v.id] && okClip(v)); if (!vs.length) continue; const v = vs[Math.floor(Math.random() * Math.min(4, vs.length))]; seen[v.id] = 1; let f = null; try { f = await pexLoad(v); } catch (e) { logErr('Warnung', 'Clip: ' + (e && e.message)); } if (!f || pid !== PID) continue;
     if (await putMed({ k: newK(g, 'clip'), o: ori(), g: g, kind: 'clip', id: v.id, by: (v.user && v.user.name) || '', page: v.url || '', link: f.link, q: q }, f.blob, pid)) return true; } return false; }
 async function loadScenes(only){ // fehlende Szenen ergänzen – zuerst für den Hook
   if (ld.on || !lines.length || !duration) return; const pid = PID; ld.on = true; ld.stop = false; ld.err = ''; const o = ori(); onMedia();
   try { const R = P.reg && P.reg.key === regKey() ? P.reg : await regie(); if (!R || pid !== PID) return; const hg = hookGroups(); let gs = groups().slice().sort((a, b) => (hg.indexOf(b.id) >= 0) - (hg.indexOf(a.id) >= 0) || (b.cat === 'chorus') - (a.cat === 'chorus')); if (only) gs = gs.filter(g => g.id === only); else gs = gs.slice(0, Math.max(6, hg.length));
     const jobs = []; gs.forEach(g => { const have = P.med.filter(m => m.g === g.id && m.o === o); if (P.med.some(m => m.g === g.id && m.kind === 'own')) return; const nc = have.filter(m => m.kind === 'clip').length, ni = have.filter(m => m.kind === 'ai').length; if (G.pexKey){ const want = g.cat === 'chorus' ? 4 : 3; for (let i = nc; i < want; i++) jobs.push({ g: g.id, i: i }); if (S.ai && G.pollKey && !ni) jobs.push({ g: g.id, ai: 1 }); } else if (S.ai){ for (let i = ni; i < (G.pollKey ? 3 : 1); i++) jobs.push({ g: g.id, ai: 1 }); } });
+    if (G.pexKey){ const gi = []; jobs.forEach(j => { if (!j.ai && gi.indexOf(j.g) < 0) gi.push(j.g); }); try { await pickClips(gi, pid); } catch (e) { const m = String(e && e.message || e); if (/Pexels/.test(m)) throw e; logErr('Warnung', 'Clip-Auswahl: ' + m); } ld.msg = ''; }
     ld.n = 0; ld.tot = jobs.length; onMedia(); let p = 0; const work = async () => { while (p < jobs.length && !ld.stop && pid === PID){ const j = jobs[p++]; try { if (j.ai) await aiImage(j.g, pid); else await oneClip(j.g, j.i, pid); } catch (e) { const m = String(e && e.message || e); if (!/abort/i.test(m)){ ld.err = m; logErr('Warnung', 'Szenen: ' + m); if (/ungültig|Limit|Key prüfen|Guthaben/.test(m)){ if (j.ai) jobs.forEach((x, q) => { if (x.ai && q >= p) x.skip = 1; }); else ld.stop = true; } } } ld.n++; onMedia(); while (p < jobs.length && jobs[p].skip){ p++; ld.n++; } } };
     await Promise.all(G.pexKey ? [work(), work()] : [work()]);
   } catch (e) { ld.err = String(e && e.message || e); logErr('Warnung', 'Szenen: ' + ld.err); } finally { ld.on = false; onMedia(); } }
@@ -1236,6 +1262,7 @@ function renderTiming(){ if (!$('tChk').classList.contains('hide')) return rende
   const s = tStats(); const pct = !lines.length ? 0 : s.hit != null ? Math.round(s.hit / Math.max(1, s.n) * 100) : Math.round(s.timed / lines.length * 100);
   $('tRing').style.background = 'conic-gradient(' + (s.uns ? '#FDBA74' : '#fff') + ' 0 ' + pct + '%,rgba(255,255,255,.1) 0)'; $('tPct').textContent = lines.length ? pct + '%' : '–';
   $('tStat').innerHTML = !lines.length ? '<b>Keine Lyrics</b>Füge sie unter „Song“ ein' : !s.timed ? '<b>Noch nicht getimt</b>Tippe auf „KI-Timing“' : '<b>' + (s.hit != null ? s.hit + ' von ' + s.n + ' Wörtern' : s.timed + ' von ' + lines.length + ' Zeilen') + '</b>' + (s.uns ? s.uns + (s.uns === 1 ? ' Zeile' : ' Zeilen') + ' bitte kurz prüfen' : 'Alles sitzt ✓');
+  const hu = hookUns(), nu = lines.filter(l => l.unsure).length; $('btnChk').classList.toggle('hide', !nu); $('btnChk').textContent = hu.length ? hu.length + (hu.length === 1 ? ' Zeile' : ' Zeilen') + ' im Hook prüfen' : nu + (nu === 1 ? ' Zeile prüfen' : ' Zeilen prüfen');
   $('btnAiTime').textContent = s.timed ? 'KI-Timing neu' : 'KI-Timing starten';
   $('rShift').value = S.shift; $('vShift').textContent = (S.shift >= 0 ? '+' : '') + S.shift.toFixed(2).replace('.', ',') + ' s';
   let h = '', lastSec = -1; lines.forEach((l, i) => { if (l.sec !== lastSec){ lastSec = l.sec; h += '<div class="ln sec">' + esc((secName(l.sec) || 'Abschnitt')) + '</div>'; }
@@ -1271,8 +1298,12 @@ function chkTap(){ const l = lines[chk.i]; if (!l) return; const tt = Math.round
   if (chk.tapW === 0){ const nx = lines.slice(chk.i + 1).find(q => q.t != null); const old = l.t; l.t = tt; if (l.wt && l.wt.length === n && old != null){ const d = tt - old; l.wt = l.wt.map(v => Math.round((v + d) * 100) / 100); if (l.we) l.we = l.we.map(v => Math.round((v + d) * 100) / 100); } else estWords(l, tt, nx ? nx.t : tt + 4); }
   else if (chk.tapW < n){ l.wt[chk.tapW] = Math.max(l.wt[chk.tapW - 1] + 0.05, tt); for (let k = chk.tapW + 1; k < n; k++) if (l.wt[k] <= l.wt[k - 1]) l.wt[k] = Math.round((l.wt[k - 1] + 0.12) * 100) / 100; if (l.we) l.we[chk.tapW - 1] = l.wt[chk.tapW]; }
   chk.tapW = Math.min(n, chk.tapW + 1); l._conf = 1; save(); bump(); }
+/* Für ein Reel zählen nur die Zeilen im Hook – die zuerst prüfen */
+function hookUns(){ if (S.len === 'full' || !duration) return []; const r = getRange(); return getTimeline().filter(a => a.start >= r[0] - 0.1 && a.start < r[1] && lines[a.i].unsure).map(a => a.i).sort((a, b) => a - b); }
+function chkStart(){ const h = hookUns(); chkOpen(h.length ? h[0] : lines.findIndex(l => l.unsure), 'line'); chk.hook = h.length > 0; }
 function chkOk(){ const l = lines[chk.i]; if (l){ l.unsure = false; l._conf = 1; if (P.tStat) P.tStat.unsure = lines.filter(q => q.unsure).length; save(); bump(); }
-  const nx = lines.findIndex((q, k) => k > chk.i && q.unsure); if (nx >= 0){ chk.i = nx; chk.tapW = 0; renderChk(); chkPlay(); } else { toast('Alle Zeilen geprüft ✓'); chkClose(); } renderEd(); }
+  const hu = chk.hook ? hookUns() : null; if (hu && !hu.length){ chk.hook = false; toast('Hook sitzt ✓'); chkClose(); renderEd(); return; }
+  const nx = hu ? hu[0] : lines.findIndex((q, k) => k > chk.i && q.unsure); if (nx >= 0){ chk.i = nx; chk.tapW = 0; renderChk(); chkPlay(); } else { toast('Alle Zeilen geprüft ✓'); chkClose(); } renderEd(); }
 function chkTick(){ if (curDr !== 'timing' || $('tChk').classList.contains('hide')) return; const t = audio.currentTime - S.shift; const l = lines[chk.i]; if (!l) return;
   document.querySelectorAll('#chkText span').forEach((sp, j) => sp.classList.toggle('on', !!(l.wt && l.wt[j] != null && l.wt[j] <= t) || (!l.wt && l.t != null && l.t <= t)));
   if (chk.playing && chk.stopAt != null && audio.currentTime > chk.stopAt){ audio.pause(); chk.playing = false; } if (audio.paused) chk.playing = false; }
@@ -1284,7 +1315,7 @@ function renderLook(){ if (!$('lkTiles').children.length) $('lkTiles').innerHTML
   $('lkPals').innerHTML = ps.map((p, i) => '<button class="' + (i === cur ? 'on' : '') + '" data-i="' + i + '" aria-label="' + esc(p.n) + '" style="background:' + (p.img ? 'conic-gradient(#FF5FA2,#FDBA74,#9BF0C6,#6C5CE7,#FF5FA2)' : 'linear-gradient(135deg,' + p.c[0] + ' 50%,' + p.c[1] + ' 50%)') + '"></button>').join('');
   setSeg('segMood', S.mood); $('rTxt').value = S.txt; $('rDark').value = S.dark; setTg('tgUpper', S.upper); setTg('tgAI', S.ai); renderScenes(); clearTimeout(tileT); tileT = setTimeout(renderTiles, 80); }
 function renderScenes(){ $('pexBox').classList.toggle('hide', !!G.pexKey && !/Pexels-Key/.test(ld.err)); $('pexCred').classList.toggle('hide', !P.med.some(m => m.kind === 'clip')); $('btnScenes').textContent = ld.on ? 'Stopp' : 'Neue Szenen';
-  $('ldStat').textContent = ld.on ? (ld.tot ? 'Lade ' + Math.min(ld.n + 1, ld.tot) + ' von ' + ld.tot + ' …' : 'KI liest den Song …') : ld.err; const o = ori();
+  $('ldStat').textContent = ld.on ? (ld.msg ? ld.msg : ld.tot ? 'Lade ' + Math.min(ld.n + 1, ld.tot) + ' von ' + ld.tot + ' …' : 'KI liest den Song …') : ld.err; const o = ori();
   $('scList').innerHTML = groups().map(g => { const m = P.med.filter(x => x.g === g.id && MED[x.k] && (x.kind === 'own' || x.o === o) && (x.kind !== 'ai' || S.ai)); const own = m.some(x => x.kind === 'own'), cl = m.some(x => x.kind === 'clip'); const v = m.filter(x => own ? x.kind === 'own' : cl ? x.kind !== 'old' : true);
     return '<div class="sg"><span>' + esc(g.name) + '</span><div class="sr">' + v.map(x => '<button class="sc" data-k="' + x.k + '" style="background-image:url(' + thumbOf(x.k) + ')"></button>').join('') + '<button class="sc' + (ld.on && !v.length ? ' ld' : '') + '" data-add="' + g.id + '">+</button></div></div>'; }).join(''); }
 const thC = {}; function thumbOf(k){ const m = MED[k]; if (!m.th){ const c = mkC(132, 184); drawCover(c.getContext('2d'), m.vid ? m.poster : m.el, 0, 0, 132, 184); m.th = c.toDataURL('image/jpeg', 0.75); } return m.th; }
@@ -1297,11 +1328,12 @@ async function newScenes(){ if (ld.on){ ld.stop = true; return; } if (!lines.len
 let loopR = null;
 function stopLoop(){ if (loopR){ loopR = null; CLIP = null; audio.pause(); } }
 function renderWait(){ const hg = hookGroups(); const miss = ld.on && ld.tot && ld.n < ld.tot; $('xWait').textContent = miss ? 'Szenen laden noch (' + ld.n + ' von ' + ld.tot + ').' : ''; }
-function renderExport(){ setSeg('segFmt', S.fmt); setSeg('segLen', S.len); const h = S.len === 'full' ? null : hooks(+S.len)[0]; const has = getTimeline().length; $('hkRow').classList.toggle('hide', !h); if (h){ $('hkT').textContent = '„' + h.t + '“'; $('hkS').textContent = fmt(h.a) + ' – ' + fmt(h.b) + ' · ' + Math.round(h.b - h.a) + ' s · ' + h.sec; }
+function reelView(){ const r = results[resI]; if (!r) return; $('resVid').pause(); $('igV').src = r.url; $('igN').textContent = P.artist || 'Dein Profil'; $('igC').textContent = P.cap ? P.cap.t : P.title; $('igS').textContent = '♫ ' + (P.artist ? P.artist + ' · ' : '') + (P.title || 'Originalton'); $('ig').classList.add('on'); $('igV').play().catch(() => {}); }
+function renderExport(){ const hu = hookUns(); $('xChk').classList.toggle('hide', !hu.length); $('xChk').textContent = hu.length + (hu.length === 1 ? ' Zeile' : ' Zeilen') + ' im Hook vorher prüfen'; setSeg('segFmt', S.fmt); setSeg('segLen', S.len); const h = S.len === 'full' ? null : hooks(+S.len)[0]; const has = getTimeline().length; $('hkRow').classList.toggle('hide', !h); if (h){ $('hkT').textContent = '„' + h.t + '“'; $('hkS').textContent = fmt(h.a) + ' – ' + fmt(h.b) + ' · ' + Math.round(h.b - h.a) + ' s · ' + h.sec; }
   $('btnTri').classList.toggle('hide', S.len === 'full' || hooks(+S.len).length < 2); $('btnTri').textContent = hooks(+S.len).length + ' Hook-Varianten erstellen'; if (!has) $('xWait').textContent = 'Erst das Timing starten.'; else renderWait(); }
 let results = [], resI = 0;
 function showRes(i){ resI = i; const r = results[i]; if (!r) return; $('resVid').src = r.url; $('resVid').play().catch(() => {}); setSeg('segRes', i); }
-function showResults(out){ stopLoop(); results.forEach(r => URL.revokeObjectURL(r.url)); results = out.map(r => Object.assign({ url: URL.createObjectURL(r.blob) }, r)); $('resT').textContent = results.length > 1 ? results.length + ' Varianten fertig' : 'Fertig';
+function showResults(out){ $('btnIg').parentElement.classList.toggle('noig', S.fmt === 'youtube'); $('btnIg').classList.toggle('hide', S.fmt === 'youtube'); stopLoop(); results.forEach(r => URL.revokeObjectURL(r.url)); results = out.map(r => Object.assign({ url: URL.createObjectURL(r.blob) }, r)); $('resT').textContent = results.length > 1 ? results.length + ' Varianten fertig' : 'Fertig';
   $('segRes').classList.toggle('hide', results.length < 2); $('segRes').innerHTML = results.map((r, i) => '<button data-v="' + i + '">Hook ' + 'ABC'[i] + '</button>').join(''); $('btnShare').textContent = results.length > 1 ? 'Alle ' + results.length + ' teilen / sichern' : 'Teilen / In Fotos sichern';
   if (curDr !== 'export') openDr('export'); $('xMain').classList.add('hide'); $('xRes').classList.remove('hide'); $('dr-export').querySelector('.in').scrollTop = 0; renderCap(); showRes(0); P.done = true; save(); }
 const capText = () => P.cap ? P.cap.t + (P.cap.h && P.cap.h.length ? '\n\n' + P.cap.h.join(' ') : '') : '';
@@ -1413,6 +1445,7 @@ function bind(){
   $('fOne').addEventListener('change', async e => { const fs = Array.from(e.target.files || []); e.target.value = ''; if (fs.length && addG) await own(addG, fs); });
   $('btnOwn').addEventListener('click', () => $('fOwn').click()); $('fOwn').addEventListener('change', async e => { const fs = Array.from(e.target.files || []); e.target.value = ''; const gs = groups(); if (!fs.length || !gs.length) return; for (let i = 0; i < Math.max(fs.length, gs.length); i++) await own(gs[i % gs.length].id, [fs[i % fs.length]]); toast('Verteilt ✓'); });
   // Export
+  $('btnChk').addEventListener('click', chkStart); $('xChk').addEventListener('click', () => { openDr('timing'); chkStart(); }); $('btnIg').addEventListener('click', reelView); $('ig').addEventListener('click', e => { if (e.target === $('igV')){ if ($('igV').paused) $('igV').play(); else $('igV').pause(); return; } if (e.target.closest('#igX')){ $('igV').pause(); $('igV').removeAttribute('src'); $('ig').classList.remove('on'); } });
   bindSeg('segFmt', v => { S.fmt = v; if (v === 'youtube') S.len = 'full'; else if (S.len === 'full') S.len = '15'; stopLoop(); applyFmt(); bump(); save(); renderExport(); ld.stop = true; setTimeout(async () => { for (let i = 0; i < 60 && ld.on; i++) await sleep(250); loadScenes(); }, 100); });
   bindSeg('segLen', v => { S.len = v; stopLoop(); save(); renderExport(); loadScenes(); });
   $('hkRow').addEventListener('click', () => { if (loopR){ stopLoop(); return; } const r = getRange(); loopR = r; CLIP = r; audio.currentTime = r[0]; audio.play().catch(() => {}); });
