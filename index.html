@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HOOK">
-<meta name="theme-color" content="#17181A">
+<meta name="theme-color" content="#000000">
 <title>HOOK – Lyric Video Studio</title>
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,9 +16,8 @@
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=boska@500,501,701&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#17181A;--tx:#F4F4F6;--tx2:rgba(235,235,240,.66);--tx3:rgba(235,235,240,.4);--acc:#A596FF;--acc2:#CFC6FF;--warn:#FDBA74;--ok:#9BF0C6;--grad:linear-gradient(135deg,#B3A6FF,#8B7CFF);--fill:rgba(255,255,255,.07);--fill2:rgba(255,255,255,.12);--line:rgba(255,255,255,.09);--f:"Quicksand",-apple-system,system-ui,sans-serif;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+:root{--bg:#17181A;--tx:#F4F4F6;--tx2:rgba(235,235,240,.66);--tx3:rgba(235,235,240,.4);--acc:#A596FF;--acc2:#CFC6FF;--warn:#FDBA74;--ok:#9BF0C6;--grad:linear-gradient(135deg,#B3A6FF,#8B7CFF);--fill:rgba(255,255,255,.07);--fill2:rgba(255,255,255,.12);--line:rgba(255,255,255,.09);--f:-apple-system,"SF Pro Text",system-ui,Inter,sans-serif;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--f);-webkit-font-smoothing:antialiased;overscroll-behavior:none;font-feature-settings:"tnum" 1}
 body{background:radial-gradient(60% 30% at 20% 0%,rgba(255,255,255,.07),transparent 70%),radial-gradient(50% 30% at 100% 25%,rgba(150,130,255,.1),transparent 70%),linear-gradient(180deg,#222326,#17181A 55%,#121315);background-attachment:fixed;overflow:hidden}
@@ -187,6 +186,50 @@ h4{font:600 17px var(--f)}
 .menu .mb button{display:block;width:100%;padding:17px;font:600 16.5px var(--f);border-bottom:.5px solid var(--line);color:var(--acc2)}
 .menu .mb button.red{color:#FF8A8A}
 .menu .mc{margin-top:8px;font-weight:700!important;background:rgba(44,45,49,.97);border-radius:18px}
+
+/* ===== iOS-26-Oberfläche: Schwarz, SF Pro, Glas nur auf Bedienelementen, Farbe kommt aus dem Video ===== */
+:root{--bg:#000;--tx:#fff;--tx2:rgba(235,235,245,.68);--tx3:rgba(235,235,245,.5);--acc:#fff;--acc2:#fff;--warn:#FF9F0A;--ok:#30D158;--grad:#fff;--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);--line:rgba(84,84,88,.6);--glass:rgba(40,40,44,.5);--rim:inset 0 .5px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.12)}
+html,body{letter-spacing:-.01em}body{background:#000}
+#amb{position:fixed;inset:-12%;width:124%;height:124%;filter:blur(50px) saturate(1.5);opacity:.5;pointer-events:none;z-index:0;display:none}body.ed #amb{display:block}
+#vEd>*{position:relative;z-index:1}
+.ib,.tools,.pl,.fab,.toast{-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+.ib{width:44px;height:44px;background:var(--glass);box-shadow:var(--rim)}
+.wm{font:700 17px var(--f);letter-spacing:-.02em;color:#fff}
+h1{font:700 34px/1.1 var(--f);letter-spacing:-.025em;padding:10px 20px 4px}.sub{padding:0 20px 18px;font-size:15px}
+.grid{gap:20px 12px;padding:0 20px}.card{background:none;box-shadow:none;border-radius:0;overflow:visible}.card .th{border-radius:20px;overflow:hidden}.card .mt{padding:9px 2px 0}.card b{font:600 15px var(--f)}.card small{font:400 13px var(--f)}
+.card .st{background:rgba(0,0,0,.45);font-weight:600}
+.fab{background:#fff;color:#000;box-shadow:0 10px 40px rgba(0,0,0,.6);font:600 17px var(--f);padding:16px 26px}
+.eb{padding:calc(var(--st) + 4px) 16px 8px}.eb .t b{font:600 17px var(--f)}.eb .t small{font:400 12.5px var(--f);color:var(--tx2)}
+#cv{border-radius:28px;box-shadow:0 24px 70px rgba(0,0,0,.55);max-height:none}
+.tr{padding:14px 20px 0;gap:14px}.pl{width:44px;height:44px;background:var(--glass);box-shadow:var(--rim)}.tm{font:500 12px var(--f);color:var(--tx2);min-width:70px}
+.tools{left:20px;right:20px;height:64px;border:0;border-radius:32px;background:var(--glass);box-shadow:var(--rim),0 12px 40px rgba(0,0,0,.45);padding:0 4px}
+#vEd{padding-bottom:calc(88px + var(--sb))}
+.tl{flex:1;height:56px;justify-content:center;gap:2px;padding:0;border-radius:28px;font:600 10.5px var(--f);color:rgba(255,255,255,.72)}.tl svg{width:24px;height:24px}.tl.on{background:rgba(255,255,255,.18);color:#fff}
+.dr{left:8px;right:8px;bottom:8px;height:calc(62vh - 8px);border:0;border-radius:38px;background:rgba(28,28,30,.86);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:var(--rim),0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+.dr .grab{width:36px;background:rgba(255,255,255,.3);margin:7px auto 3px}.dr .in{padding:8px 20px calc(104px + var(--sb))}
+.dh h3{font:700 24px var(--f);letter-spacing:-.02em}h4{font:600 19px var(--f);letter-spacing:-.015em}
+.lbl{font:400 14px var(--f);letter-spacing:0;color:var(--tx2);margin:20px 4px 7px}
+.seg{border-radius:22px;padding:3px}.seg button{border-radius:19px;padding:0;height:38px;font:600 14px var(--f);color:#fff}.seg button.on{background:rgba(255,255,255,.24);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.btn{height:50px;padding:0 18px;border-radius:25px;font:600 16px/50px var(--f)}.btn.pri{background:#fff;color:#000;box-shadow:none;padding:0 18px;height:54px;border-radius:27px;font:600 17px/54px var(--f)}
+.btn.sm{height:36px;border-radius:18px;padding:0 15px;font:600 14px/36px var(--f)}.kr .btn{padding:0 16px;height:48px;border-radius:24px;line-height:48px}
+.inp{border:0;border-radius:16px;background:var(--fill);padding:14px 16px;font:400 17px var(--f)}.inp:focus{box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}.inp::placeholder{color:var(--tx3)}
+.row{font:400 17px var(--f);padding:14px 4px}.navrow{font:400 17px var(--f);padding:16px 4px;border-bottom:0;border-top:.5px solid var(--line)}
+.tg{width:64px;height:28px;border-radius:14px}.tg::after{left:2px;top:2px;width:38px;height:24px;border-radius:12px}.tg.on{background:#30D158}.tg.on::after{transform:translateX(22px)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px}input[type=range]::-webkit-slider-thumb{width:38px;height:24px;border-radius:12px;margin-top:-9px}
+.lr3 .lt canvas{border-radius:20px;border:0}.lt.on canvas{box-shadow:0 0 0 2px #1c1c1e,0 0 0 4.5px #fff}.lt span{font:500 13px var(--f);margin-top:10px}
+.dots{margin-top:18px;gap:16px}.dots button{width:32px;height:32px}.dots button.on{outline-width:2px}
+.sg{margin-top:14px}.sg>span{font:400 14px var(--f);color:var(--tx2)}.sc{width:72px;height:104px;border-radius:16px;background-color:var(--fill)}
+.setup,.hookrow,.cap{background:var(--fill);border-radius:24px}.setup b,.kh b,.hx b{font:600 16px var(--f)}.setup p,.hx small,.kh span{font-weight:400;font-size:14px}.cap p{font:400 15.5px/1.45 var(--f);color:#fff}.hint{font:400 13px/1.4 var(--f);color:var(--tx2)}
+.stat p{font:400 14px/1.35 var(--f)}.stat p b{font:600 17px var(--f)}.ring b{background:#1c1c1e}#tlCv{border-radius:20px;background:var(--fill)}
+.ln{background:none;border-radius:0;margin:0;padding:13px 4px;border-bottom:.5px solid var(--line);font:400 16px/1.3 var(--f)}.ln .tc{font:400 13px var(--f)}.ln.cur{background:none;font-weight:600}.ln.sec{font:600 14px var(--f);letter-spacing:0;border:0;padding:20px 4px 4px;color:var(--tx2)}
+.chkbox{background:var(--fill);border-radius:28px}.chkbox .big{font:700 24px/1.3 var(--f)}.jetzt{color:#000;box-shadow:none;font:700 26px var(--f)}
+.full{background:#000}.fb{padding:8px 20px calc(40px + var(--sb))}.fb h2{font:700 32px var(--f);letter-spacing:-.025em;margin-bottom:16px}.drop{border:0;background:var(--fill);border-radius:28px;padding:44px 20px}.drop.ok{background:rgba(48,209,88,.16)}
+.sl{padding:17px 0}.sl b{font:600 17px var(--f)}.sl small{font:400 14px/1.35 var(--f)}.sl.run .ic{border-color:rgba(255,255,255,.2);border-top-color:#fff}
+.exov{background:#000}#exHold canvas{border-radius:28px}.expct{font:700 40px var(--f);letter-spacing:-.03em}.ext{font:400 14px/1.45 var(--f)}
+.toast{border:0;border-radius:26px;background:rgba(44,44,46,.8);box-shadow:var(--rim),0 10px 30px rgba(0,0,0,.4);padding:14px 20px;font:600 15px var(--f)}
+.menu .mb{border-radius:30px;background:rgba(44,44,46,.96)}.menu .mb button{font:400 18px var(--f)}.menu .mc{border-radius:27px;background:rgba(44,44,46,.96)}
+.btn{white-space:nowrap}.two .btn{padding:0 8px;font-size:15.5px}body.dopen .tools{background:rgba(58,58,62,.88)}
+button:active{opacity:.7}
 </style>
 </head>
 <body>
@@ -203,6 +246,7 @@ h4{font:600 17px var(--f)}
 
 <!-- ===== Editor ===== -->
 <section class="view" id="vEd">
+  <canvas id="amb" width="18" height="32" style="position:fixed;z-index:0"></canvas>
   <div class="eb">
     <button class="ib" id="btnBack" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="t"><b id="edTitle">Song</b><small id="edSub"></small></div>
@@ -226,11 +270,11 @@ h4{font:600 17px var(--f)}
 <!-- ===== Schublade: Song ===== -->
 <div class="dr" id="dr-song"><div class="grab"></div><div class="in">
   <div class="dh"><h3>Song</h3></div>
-  <div class="lbl">TITEL</div><input class="inp" id="inTitle" placeholder="Songtitel" autocomplete="off">
-  <div class="lbl">KÜNSTLER</div><input class="inp" id="inArtist" placeholder="Dein Künstlername" autocomplete="off">
-  <div class="lbl">AUDIO</div>
+  <div class="lbl">Titel</div><input class="inp" id="inTitle" placeholder="Songtitel" autocomplete="off">
+  <div class="lbl">Künstler</div><input class="inp" id="inArtist" placeholder="Dein Künstlername" autocomplete="off">
+  <div class="lbl">Audio</div>
   <div class="row"><div><span id="audName">–</span><small id="audInfo"></small></div><button class="btn sm" id="btnAudio">Ersetzen</button></div>
-  <div class="lbl">LYRICS</div>
+  <div class="lbl">Lyrics</div>
   <textarea class="inp" id="inLyrics" placeholder="[Verse]&#10;Erste Zeile …&#10;&#10;[Chorus]&#10;…"></textarea>
   <button class="btn" id="btnLyrAI">Lyrics per KI erkennen</button>
 </div></div>
@@ -241,7 +285,7 @@ h4{font:600 17px var(--f)}
     <div class="dh"><h3>Timing</h3></div>
     <div class="stat"><span class="ring" id="tRing"><b id="tPct">–</b></span><p id="tStat"><b>Noch nicht getimt</b>Tippe auf „KI-Timing“</p></div>
     <canvas id="tlCv"></canvas>
-    <div class="two"><button class="btn" id="btnAiTime">KI-Timing neu</button><button class="btn" id="btnTapAll">Alles selbst tippen</button></div>
+    <div class="two"><button class="btn" id="btnAiTime">KI-Timing neu</button><button class="btn" id="btnTapAll">Selbst tippen</button></div>
     <p class="hint" id="aiStat"></p>
     <div class="lnl" id="lnList"></div>
     <button class="navrow" id="tMoreBtn" style="margin-top:14px"><div>Alles verschieben</div><i>›</i></button>
@@ -272,10 +316,10 @@ h4{font:600 17px var(--f)}
   <p class="hint credit hide" id="pexCred">Videos von <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a></p>
   <button class="navrow" id="lkMoreBtn"><div>Feinschliff</div><i>›</i></button>
   <div id="lkMore" class="hide">
-    <div class="lbl">SCHNITTTEMPO</div>
+    <div class="lbl">Schnitttempo</div>
     <div class="seg" id="segMood"><button data-v="auto">Auto</button><button data-v="calm">Ruhig</button><button data-v="mid">Mittel</button><button data-v="hot">Schnell</button></div>
-    <div class="lbl">SCHRIFTGRÖSSE</div><input type="range" id="rTxt" min="0.7" max="1.3" step="0.05">
-    <div class="lbl">HINTERGRUND ABDUNKELN</div><input type="range" id="rDark" min="0" max="0.7" step="0.05">
+    <div class="lbl">Schriftgrösse</div><input type="range" id="rTxt" min="0.7" max="1.3" step="0.05">
+    <div class="lbl">Hintergrund abdunkeln</div><input type="range" id="rDark" min="0" max="0.7" step="0.05">
     <div class="row"><div>Großbuchstaben</div><button class="tg" id="tgUpper"></button></div>
     <div class="row"><div>KI-Bilder ergänzen</div><button class="tg" id="tgAI"></button></div>
     <button class="btn" id="btnOwn">Eigene Fotos & Clips verteilen</button>
@@ -287,7 +331,7 @@ h4{font:600 17px var(--f)}
   <div id="xMain">
     <div class="dh"><h3>Export</h3></div>
     <div class="seg" id="segFmt" style="margin-top:12px"><button data-v="reels">Reel</button><button data-v="youtube">YouTube</button></div>
-    <div class="seg" id="segLen" style="margin-top:10px"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button><button data-v="full">Ganzer Song</button></div>
+    <div class="seg" id="segLen" style="margin-top:10px"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button><button data-v="full">Ganz</button></div>
     <button class="hookrow" id="hkRow"><span class="pl sm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hx"><b id="hkT"></b><small id="hkS"></small></span></button>
     <p class="hint" id="xWait"></p>
     <button class="btn pri" id="btnMake">Video erstellen</button>
@@ -309,7 +353,7 @@ h4{font:600 17px var(--f)}
   <div class="kb"><div class="kh"><b>Groq</b><span>Timing, Regie & Captions</span><em id="ksGroq"></em></div><div class="kr"><input class="inp" id="inGroq" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false"><a class="btn sm" href="https://console.groq.com/keys" target="_blank" rel="noopener">Holen</a></div></div>
   <div class="kb"><div class="kh"><b>Pexels</b><span>Echte Filmclips</span><em id="ksPex"></em></div><div class="kr"><input class="inp" id="inPex" placeholder="Pexels-Key" autocomplete="off" autocapitalize="off" spellcheck="false"><a class="btn sm" href="https://www.pexels.com/api/key/" target="_blank" rel="noopener">Holen</a></div></div>
   <div class="kb"><div class="kh"><b>Pollinations</b><span>KI-Bilder, optional</span></div><div class="kr"><input class="inp" id="inPoll" placeholder="optional" autocomplete="off" autocapitalize="off" spellcheck="false"><a class="btn sm" href="https://enter.pollinations.ai" target="_blank" rel="noopener">Holen</a></div></div>
-  <div class="lbl">BACKUP</div>
+  <div class="lbl">Backup</div>
   <div class="two"><button class="btn" id="btnBak" style="margin-top:0">Alles sichern</button><button class="btn" id="btnRestore" style="margin-top:0">Wiederherstellen</button></div>
   <button class="navrow" id="logBtn" style="margin-top:14px"><div>Fehlerprotokoll <span id="logCount"></span></div><i>›</i></button>
   <div id="logWrap" class="hide"><div id="logList"></div><div class="two"><button class="btn" id="btnLogCopy">Kopieren</button><button class="btn" id="btnLogClr">Leeren</button></div></div>
@@ -323,8 +367,8 @@ h4{font:600 17px var(--f)}
     <div class="ws" data-s="1">
       <h2>Welcher Song?</h2>
       <button class="drop" id="wzDrop"><b id="wzDropT">Song auswählen</b><small id="wzDropS">MP3, M4A, WAV</small></button>
-      <div class="lbl">TITEL</div><input class="inp" id="wzTitle" placeholder="Songtitel" autocomplete="off">
-      <div class="lbl">KÜNSTLER</div><input class="inp" id="wzArtist" placeholder="Dein Künstlername" autocomplete="off">
+      <div class="lbl">Titel</div><input class="inp" id="wzTitle" placeholder="Songtitel" autocomplete="off">
+      <div class="lbl">Künstler</div><input class="inp" id="wzArtist" placeholder="Dein Künstlername" autocomplete="off">
       <button class="btn pri" id="wz1" style="margin-top:22px">Weiter</button>
     </div>
     <div class="ws hide" data-s="2">
@@ -359,7 +403,7 @@ h4{font:600 17px var(--f)}
 <input type="file" id="fBak" hidden>
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '7.0'; let logBuf = []; const logSeen = new Set();
+const HOOK_VER = '7.1'; let logBuf = []; const logSeen = new Set();
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -1170,18 +1214,18 @@ async function wavePeaks(){ if (TLW.peaks && TLW.url === audioURL) return TLW.pe
 function tStats(){ const n = lines.reduce((s, l) => s + l.text.split(/\s+/).filter(Boolean).length, 0); const timed = lines.filter(l => l.t != null).length; const uns = lines.filter(l => l.unsure).length; const ts = P.tStat; let hit = ts && ts.n === n ? ts.hit : null; return { n: n, timed: timed, uns: uns, hit: hit, src: ts ? ts.src : null }; }
 function renderTiming(){ if (!$('tChk').classList.contains('hide')) return renderChk();
   const s = tStats(); const pct = !lines.length ? 0 : s.hit != null ? Math.round(s.hit / Math.max(1, s.n) * 100) : Math.round(s.timed / lines.length * 100);
-  $('tRing').style.background = 'conic-gradient(' + (s.uns ? '#FDBA74' : '#A596FF') + ' 0 ' + pct + '%,rgba(255,255,255,.1) 0)'; $('tPct').textContent = lines.length ? pct + '%' : '–';
+  $('tRing').style.background = 'conic-gradient(' + (s.uns ? '#FDBA74' : '#fff') + ' 0 ' + pct + '%,rgba(255,255,255,.1) 0)'; $('tPct').textContent = lines.length ? pct + '%' : '–';
   $('tStat').innerHTML = !lines.length ? '<b>Keine Lyrics</b>Füge sie unter „Song“ ein' : !s.timed ? '<b>Noch nicht getimt</b>Tippe auf „KI-Timing“' : '<b>' + (s.hit != null ? s.hit + ' von ' + s.n + ' Wörtern' : s.timed + ' von ' + lines.length + ' Zeilen') + '</b>' + (s.uns ? s.uns + (s.uns === 1 ? ' Zeile' : ' Zeilen') + ' bitte kurz prüfen' : 'Alles sitzt ✓');
   $('btnAiTime').textContent = s.timed ? 'KI-Timing neu' : 'KI-Timing starten';
   $('rShift').value = S.shift; $('vShift').textContent = (S.shift >= 0 ? '+' : '') + S.shift.toFixed(2).replace('.', ',') + ' s';
-  let h = '', lastSec = -1; lines.forEach((l, i) => { if (l.sec !== lastSec){ lastSec = l.sec; h += '<div class="ln sec">' + esc((secName(l.sec) || 'Abschnitt').toUpperCase()) + '</div>'; }
+  let h = '', lastSec = -1; lines.forEach((l, i) => { if (l.sec !== lastSec){ lastSec = l.sec; h += '<div class="ln sec">' + esc((secName(l.sec) || 'Abschnitt')) + '</div>'; }
     h += '<button class="ln' + (l.unsure ? ' warn' : '') + '" data-i="' + i + '"><span class="tc">' + (l.t != null ? fmt(l.t + S.shift) : '–') + '</span><span class="tx">' + esc(l.text) + '</span><span class="ck">' + (l.unsure ? 'prüfen ›' : l.t == null ? 'setzen ›' : '›') + '</span></button>'; });
   $('lnList').innerHTML = h; drawTL(); }
 function drawTL(){ const c = $('tlCv'); if (!c || curDr !== 'timing' || !$('tChk').classList.contains('hide')) return; const dpr = Math.min(3, window.devicePixelRatio || 2); const w = c.clientWidth, h = c.clientHeight; if (!w) return; if (c.width !== w * dpr){ c.width = w * dpr; c.height = h * dpr; }
   const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); const t = audio.currentTime || 0; const span = 16, t0 = t - span * 0.4; const X = tt => (tt - t0) / span * w;
   const pk = TLW.peaks; if (pk && duration){ x.fillStyle = 'rgba(235,235,245,0.22)'; const bw = 3; for (let px = 0; px < w; px += bw){ const tt = t0 + px / w * span; if (tt < 0 || tt > duration) continue; const v = pk[Math.floor(tt / duration * pk.length)] || 0; const hh = 4 + v * 40; x.fillRect(px, 32 - hh / 2, bw - 1, hh); } } else if (audioReady) wavePeaks().then(() => dirtyTL = true).catch(() => {});
-  getTimeline().forEach(a => { const x0 = X(a.start), x1 = X(Math.min(a.end, a.next)); if (x1 < 0 || x0 > w) return; const ln = lines[a.i]; x.fillStyle = isChorus(a.sec) ? 'rgba(255,122,182,0.62)' : 'rgba(139,124,255,0.6)'; rr(x, x0 + 1, 66, Math.max(6, x1 - x0 - 3), 34, 8); x.fill();
-    if (ln.unsure){ x.fillStyle = '#FDBA74'; x.fillRect(x0 + 1, 66, 3, 34); } x.save(); x.beginPath(); x.rect(x0 + 6, 66, Math.max(0, x1 - x0 - 12), 34); x.clip(); x.fillStyle = '#fff'; x.font = '600 11px Quicksand, sans-serif'; x.fillText(a.text, x0 + 8, 87); x.restore(); });
+  getTimeline().forEach(a => { const x0 = X(a.start), x1 = X(Math.min(a.end, a.next)); if (x1 < 0 || x0 > w) return; const ln = lines[a.i]; x.fillStyle = isChorus(a.sec) ? 'rgba(255,255,255,0.36)' : 'rgba(255,255,255,0.2)'; rr(x, x0 + 1, 66, Math.max(6, x1 - x0 - 3), 34, 8); x.fill();
+    if (ln.unsure){ x.fillStyle = '#FDBA74'; x.fillRect(x0 + 1, 66, 3, 34); } x.save(); x.beginPath(); x.rect(x0 + 6, 66, Math.max(0, x1 - x0 - 12), 34); x.clip(); x.fillStyle = '#fff'; x.font = '600 11px -apple-system, sans-serif'; x.fillText(a.text, x0 + 8, 87); x.restore(); });
   x.fillStyle = '#fff'; x.fillRect(X(t) - 1, 4, 2, h - 8); }
 let dirtyTL = false;
 
@@ -1287,10 +1331,10 @@ function wzFinish(){ $('wiz').classList.remove('on'); showView('ed'); renderEd()
 let lastT = -1, waveDirty = true;
 function drawWave(){ const c = $('wave'); const dpr = Math.min(3, window.devicePixelRatio || 2); const w = c.clientWidth, h = c.clientHeight; if (!w) return; if (c.width !== Math.round(w * dpr)){ c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); const n = Math.floor(w / 5); const pr = duration ? audio.currentTime / duration : 0; const pk = TLW.peaks;
-  for (let i = 0; i < n; i++){ const v = pk ? pk[Math.floor(i / n * pk.length)] : 0.3 + 0.5 * Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23)); const hh = Math.max(3, v * h * 0.9); x.fillStyle = i / n < pr ? '#C9BEFF' : 'rgba(235,235,245,0.28)'; rr(x, i * 5, (h - hh) / 2, 3, hh, 1.5); x.fill(); } }
+  for (let i = 0; i < n; i++){ const v = pk ? pk[Math.floor(i / n * pk.length)] : 0.3 + 0.5 * Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23)); const hh = Math.max(3, v * h * 0.9); x.fillStyle = i / n < pr ? '#FFFFFF' : 'rgba(235,235,245,0.28)'; rr(x, i * 5, (h - hh) / 2, 3, hh, 1.5); x.fill(); } }
 function loop(){ requestAnimationFrame(loop); if (offExp || view !== 'ed') return; if (exporting){ const t = audio.currentTime; syncDecks(t, true); draw(t); if (rtRec){ const f = clamp((t - rtRec.a) / (rtRec.b - rtRec.a)); exUI(fmt(t - rtRec.a) + ' / ' + fmt(rtRec.b - rtRec.a) + '\nEchtzeit-Aufnahme · Display an lassen', f); if (t >= rtRec.b - 0.02 || audio.ended) rtRec.stop(false); } return; }
   const t = audio.currentTime || 0; const playing = !audio.paused;
-  if (playing || dirty || t !== lastT){ if (loopR && playing && t >= loopR[1] - 0.03){ audio.currentTime = loopR[0]; return; } syncDecks(t, playing); draw(t); dirty = playing; lastT = t; $('tm').textContent = fmt(t) + ' / ' + fmt(duration); drawWave(); if (curDr === 'timing'){ drawTL(); chkTick(); } }
+  if (playing || dirty || t !== lastT){ if (loopR && playing && t >= loopR[1] - 0.03){ audio.currentTime = loopR[0]; return; } syncDecks(t, playing); draw(t); if (!playing || (loop.n = (loop.n || 0) + 1) % 8 === 0) $('amb').getContext('2d').drawImage(cv, 0, 0, 18, 32); dirty = playing; lastT = t; $('tm').textContent = fmt(t) + ' / ' + fmt(duration); drawWave(); if (curDr === 'timing'){ drawTL(); chkTick(); } }
   else if (dirtyTL){ dirtyTL = false; drawTL(); drawWave(); }
   if (curDr === 'timing' && playing){ const L = getTimeline(); const c = curIdx(L, t); const cur = c >= 0 ? L[c].i : -1; if (cur !== loop.cur){ loop.cur = cur; document.querySelectorAll('#lnList .ln.cur').forEach(e => e.classList.remove('cur')); const el = document.querySelector('#lnList .ln[data-i="' + cur + '"]'); if (el) el.classList.add('cur'); } } }
 function setPlayIcon(){ $('icPlay').innerHTML = audio.paused ? '<path d="M7 4.5v15l13-7.5z"/>' : '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>'; }
@@ -1379,8 +1423,8 @@ function bind(){
 function wzPicked(f){ WZ.blob = f; WZ.name = f.name; const base = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim(); const m = base.split(/\s+[-–]\s+/);
   if (!$('wzTitle').value){ if (m.length >= 2){ if (!$('wzArtist').value) $('wzArtist').value = m[0]; $('wzTitle').value = m.slice(1).join(' - '); } else $('wzTitle').value = base; }
   $('wzDrop').classList.add('ok'); $('wzDropT').textContent = '✓ ' + f.name; $('wzDropS').textContent = (f.size / 1048576).toFixed(1).replace('.', ',') + ' MB · tippen zum Ändern'; }
-function makeIcon(){ try { const c = mkC(180, 180), x = c.getContext('2d'); const gg = x.createLinearGradient(0, 0, 180, 180); gg.addColorStop(0, '#2A2446'); gg.addColorStop(1, '#141517'); x.fillStyle = gg; x.fillRect(0, 0, 180, 180);
-    const g2 = x.createLinearGradient(40, 40, 140, 140); g2.addColorStop(0, '#C9BEFF'); g2.addColorStop(1, '#8B7CFF'); x.fillStyle = g2; x.font = '700 112px Quicksand, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('H', 86, 96); x.beginPath(); x.arc(138, 130, 11, 0, Math.PI * 2); x.fill();
+function makeIcon(){ try { const c = mkC(180, 180), x = c.getContext('2d'); const gg = x.createLinearGradient(0, 0, 180, 180); gg.addColorStop(0, '#1C1C1E'); gg.addColorStop(1, '#000000'); x.fillStyle = gg; x.fillRect(0, 0, 180, 180);
+    const g2 = x.createLinearGradient(40, 40, 140, 140); g2.addColorStop(0, '#FFFFFF'); g2.addColorStop(1, '#D8D8DC'); x.fillStyle = g2; x.font = '700 112px -apple-system, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('H', 86, 96); x.beginPath(); x.arc(138, 130, 11, 0, Math.PI * 2); x.fill();
     const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.appendChild(l); } catch (e) {} }
 
 /* ================= Start ================= */
