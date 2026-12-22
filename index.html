@@ -40,7 +40,7 @@ h1{font:600 34px var(--f);padding:6px 22px 2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 22px}
 .card{border-radius:22px;overflow:hidden;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 30px rgba(0,0,0,.35);text-align:left;position:relative}
 .card .th{aspect-ratio:9/13;background:#222 center/cover no-repeat;position:relative}
-.card .st{position:absolute;left:8px;top:8px;padding:4px 9px;border-radius:999px;font:600 11px var(--f);background:rgba(20,20,24,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.card .st{position:absolute;left:8px;top:8px;padding:4px 9px;border-radius:999px;font:600 11px var(--f);background:rgba(20,20,24,.72)}
 .st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.dr{color:var(--tx2)}
 .card .mt{padding:9px 11px 12px}.card b{font:600 14.5px var(--f);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card small{font:500 12px var(--f);color:var(--tx3)}
 .empty{margin:40px 22px;padding:30px 22px;border-radius:24px;background:var(--fill);text-align:center}
@@ -190,9 +190,9 @@ h4{font:600 17px var(--f)}
 /* ===== iOS-26-Oberfläche: Schwarz, SF Pro, Glas nur auf Bedienelementen, Farbe kommt aus dem Video ===== */
 :root{--bg:#000;--tx:#fff;--tx2:rgba(235,235,245,.68);--tx3:rgba(235,235,245,.5);--acc:#fff;--acc2:#fff;--warn:#FF9F0A;--ok:#30D158;--grad:#fff;--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);--line:rgba(84,84,88,.6);--glass:rgba(40,40,44,.5);--rim:inset 0 .5px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.12)}
 html,body{letter-spacing:-.01em}body{background:#000}
-#amb{position:fixed;inset:-12%;width:124%;height:124%;filter:blur(50px) saturate(1.5);opacity:.5;pointer-events:none;z-index:0;display:none}body.ed #amb{display:block}
+#amb{position:fixed;inset:-12%;width:124%;height:124%;opacity:.5;pointer-events:none;z-index:0;display:none}body.ed #amb{display:block}
 #vEd>*{position:relative;z-index:1}
-.ib,.tools,.pl,.fab,.toast{-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+.ib,.tools,.pl,.fab,.toast{-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
 .ib{width:44px;height:44px;background:var(--glass);box-shadow:var(--rim)}
 .wm{font:700 17px var(--f);letter-spacing:-.02em;color:#fff}
 h1{font:700 34px/1.1 var(--f);letter-spacing:-.025em;padding:10px 20px 4px}.sub{padding:0 20px 18px;font-size:15px}
@@ -205,7 +205,7 @@ h1{font:700 34px/1.1 var(--f);letter-spacing:-.025em;padding:10px 20px 4px}.sub{
 .tools{left:20px;right:20px;height:64px;border:0;border-radius:32px;background:var(--glass);box-shadow:var(--rim),0 12px 40px rgba(0,0,0,.45);padding:0 4px}
 #vEd{padding-bottom:calc(88px + var(--sb))}
 .tl{flex:1;height:56px;justify-content:center;gap:2px;padding:0;border-radius:28px;font:600 10.5px var(--f);color:rgba(255,255,255,.72)}.tl svg{width:24px;height:24px}.tl.on{background:rgba(255,255,255,.18);color:#fff}
-.dr{left:8px;right:8px;bottom:8px;height:calc(62vh - 8px);border:0;border-radius:38px;background:rgba(28,28,30,.86);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:var(--rim),0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+.dr{left:8px;right:8px;bottom:8px;height:calc(62vh - 8px);border:0;border-radius:38px;background:rgba(34,32,48,.97);box-shadow:var(--rim),0 20px 60px rgba(0,0,0,.6);overflow:hidden}
 .dr .grab{width:36px;background:rgba(255,255,255,.3);margin:7px auto 3px}.dr .in{padding:8px 20px calc(104px + var(--sb))}
 .dh h3{font:700 24px var(--f);letter-spacing:-.02em}h4{font:600 19px var(--f);letter-spacing:-.015em}
 .lbl{font:400 14px var(--f);letter-spacing:0;color:var(--tx2);margin:20px 4px 7px}
@@ -236,7 +236,7 @@ button:active{opacity:.7}
 html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:100lvh}
 .view,.full,.menu,.exov{bottom:calc(-1*var(--gap))}
 .fab{bottom:calc(22px + var(--sb) - var(--gap))}.tools{bottom:calc(max(14px,var(--sb) - 8px) - var(--gap))}.dr{bottom:calc(8px - var(--gap))}
-#amb{display:block;inset:-28%;width:156%;height:156%;opacity:.6;mix-blend-mode:screen;filter:blur(55px) saturate(1.5)}
+#amb{display:block;inset:-28%;width:156%;height:156%;opacity:.42;filter:none}
 #vLib>*{position:relative;z-index:1}#vLib>.fab{position:fixed;z-index:5}
 .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.card{display:block;width:100%;min-width:0}
 .card .th{box-shadow:0 14px 34px rgba(12,10,40,.35),inset 0 0 0 .5px rgba(255,255,255,.14);background-color:#4A4680}
@@ -429,7 +429,7 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
 <input type="file" id="fBak" hidden>
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '8.0'; let logBuf = []; const logSeen = new Set();
+const HOOK_VER = '8.1'; let logBuf = []; const logSeen = new Set();
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -614,9 +614,9 @@ function beatInfo(t){ const x = beatPos(t), i = Math.floor(x); return { i: i, ph
 
 /* ================= Lyrics & Zeitachse ================= */
 function parseLyrics(raw){
-  const rows = String(raw || '').split(/\r?\n/).map(s => s.trim()); const isTag = r => /^\[.*\]$/.test(r) || /^\(.*(verse|chorus|bridge|intro|outro|refrain|strophe).*\)$/i.test(r); const hasTags = rows.some(isTag);
+  const rows = String(raw || '').split(/\r?\n/).map(s => s.trim()); const isTag = r => /^\[.*\]$/.test(r) || /^[*#\s_]*(pre-?\s?chorus|chorus|verse|strophe|refrain|bridge|intro|outro|hook|drop|interlude|instrumental|zwischenspiel)\s*\d*\s*[:.]?[*_\s]*$/i.test(r) || /^\(.*(verse|chorus|bridge|intro|outro|refrain|strophe).*\)$/i.test(r); const hasTags = rows.some(isTag);
   const secs = [], out = []; let cur = null, blank = false; const newSec = name => { cur = { name: name }; secs.push(cur); };
-  rows.forEach(r => { if (isTag(r)){ newSec(r.slice(1, -1).trim() || 'Teil'); blank = false; return; } if (!r){ blank = true; return; }
+  rows.forEach(r => { if (isTag(r)){ newSec((/^[\[(]/.test(r) ? r.slice(1, -1) : r.replace(/[*#_:.]/g, '')).trim() || 'Teil'); blank = false; return; } if (!r){ blank = true; return; }
     if (!cur) newSec(hasTags ? 'Intro' : 'Teil 1'); else if (!hasTags && blank && out.length && out[out.length - 1].sec === secs.length - 1) newSec('Teil ' + (secs.length + 1));
     blank = false; out.push({ text: r, sec: secs.length - 1 }); });
   // leere Abschnitte (z. B. [Instrumental]) entfernen, Indizes neu
@@ -791,6 +791,7 @@ async function secondPass(st){
 async function aiTime(st){
   st = st || (() => {}); if (aiTiming) return null; if (!audioURL || !audioReady){ st('Erst einen Song laden'); return null; } if (!lines.length){ st('Erst Lyrics einfügen'); return null; }
   aiTiming = true; let okRes = null; const lvl = alLvl();
+  if (P.lyricsRaw && !lines.some(l => l.wt)) reparse();
   if (lvl < 2){ let wl = null; try { try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} okRes = await alignSong(st, lvl); P.tStat = okRes; save(); bump(); st(okRes.unsure ? okRes.unsure + (okRes.unsure === 1 ? ' Zeile' : ' Zeilen') + ' bitte prüfen' : 'Alle Wörter sitzen ✓'); }
     catch (e) { okRes = null; logErr('Alignment', String(e && e.message || e)); st('Präzises Timing gerade nicht möglich – nutze Whisper …'); } finally { if (alRun >= 0) alLvl(alRun); alRun = -1; try { if (wl) wl.release(); } catch (e) {} }
     if (okRes){ aiTiming = false; return okRes; } }
@@ -839,8 +840,8 @@ const AL = {"A":"H4sIAAAAAAAC/72ZzXIcSRHH1aOx1W7b8nhsscK+EFwgJmCprsrKqlo+LMRCgDa
 const AL_VOC = { "'": 28, a: 4, b: 20, c: 23, d: 16, e: 6, f: 27, g: 17, h: 18, i: 5, j: 25, k: 14, l: 15, m: 13, n: 7, o: 8, p: 21, q: 29, r: 12, s: 11, t: 10, u: 9, v: 24, w: 22, x: 30, y: 19, z: 26 };
 const AL_WORKER = gpu => `importScripts('${AL_ORT}${gpu ? 'ort.webgpu.min.js' : 'ort.wasm.min.js'}'); ort.env.wasm.wasmPaths = '${AL_ORT}'; ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; let S = [];
 self.onmessage = async e => { const d = e.data; try {
-  if (d.sk){ for (const s of d.sk) S.push(await ort.InferenceSession.create(new Uint8Array(s.g), { executionProviders: ['${gpu ? 'webgpu' : 'wasm'}'], graphOptimizationLevel: 'all', externalData: [{ path: 'w', data: new Uint8Array(s.w) }] })); self.postMessage({ ready: 1 }); return; }
-  let t = new ort.Tensor('float32', d.x, d.dims); for (const s of S){ const r = await s.run({ x: t }); t = r.y; } const y = new Float32Array(t.data); self.postMessage({ i: d.i, y: y, dims: Array.from(t.dims) }, [y.buffer]);
+  if (d.sk){ for (const s of d.sk) S.push(await ort.InferenceSession.create(new Uint8Array(s.g), { executionProviders: ['${gpu ? 'webgpu' : 'wasm'}'], graphOptimizationLevel: 'all', ...(s.w ? { externalData: [{ path: 'w', data: new Uint8Array(s.w) }] } : {}) })); self.postMessage({ ready: 1 }); return; }
+  let t = new ort.Tensor('float32', d.x, d.dims); for (const s of S){ const r = await s.run({ [s.inputNames[0]]: t }); t = r[s.outputNames[0]]; } const y = new Float32Array(t.data); t.dispose && t.dispose(); self.postMessage({ i: d.i, y: y, dims: Array.from(t.dims) }, [y.buffer]);
 } catch (err){ self.postMessage({ err: String(err && err.message || err) }); } };`;
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function gunz(s){ return await new Response(new Blob([unb64(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
@@ -859,6 +860,28 @@ async function alStage(k, X, nW, tick, gpu){ const sk = [{ g: await gunz(k === 0
 async function alEmit(pcm, prog, gpu){ const SR = 16000, CH = 14 * SR, PAD = 1.6 * SR, W = [], X = []; for (let a = 0; a < pcm.length - 800; a += CH){ const lo = Math.max(0, a - PAD), hi = Math.min(pcm.length, a + CH + PAD); const c = new Float32Array(hi - lo); let m = 0, v = 0; for (let i = lo; i < hi; i++) m += pcm[i]; m /= hi - lo; for (let i = lo; i < hi; i++) v += (pcm[i] - m) * (pcm[i] - m); v = Math.sqrt(v / (hi - lo)) + 1e-7; for (let i = lo; i < hi; i++) c[i - lo] = (pcm[i] - m) / v; W.push({ k: Math.round((a - lo) / 320), n: Math.floor((Math.min(pcm.length, a + CH) - a) / 320) }); X.push({ d: c, s: [1, c.length] }); }
   const n = X.length, cost = [2.2, 1, 1, 1, 1, 1, 1], tot = cost.reduce((a, b) => a + b, 0) * n; let done = 0, Y = X; const nW = gpu ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1)); for (let k = 0; k < 7; k++) Y = await alStage(k, Y, nW, () => { done += cost[k]; prog(done / tot); }, gpu);
   const T = W.reduce((s, w) => s + w.n, 0), V = 31, LP = new Float32Array(T * V); let o = 0; if (Y.some(y => { for (let i = 0; i < y.d.length; i += 97) if (!isFinite(y.d[i])) return true; return false; })) throw new Error('GPU-Rechenfehler'); W.forEach((w, i) => { const y = Y[i], F = y.s[1]; for (let t = 0; t < w.n; t++, o++){ const f = Math.min(F - 1, w.k + t) * V; let mx = -1e9, s = 0; for (let j = 0; j < V; j++) mx = Math.max(mx, y.d[f + j]); for (let j = 0; j < V; j++) s += Math.exp(y.d[f + j] - mx); s = Math.log(s); for (let j = 0; j < V; j++) LP[o * V + j] = y.d[f + j] - mx - s; } }); return { d: LP, T: T, V: V }; }
+/* ---------- Gesang vom Rest trennen (MDX-Net, nur mit Grafikchip) ---------- */
+const VS_URL = 'https://huggingface.co/seanghay/uvr_models/resolve/6f4fc0cfb0717c9033ffed12471a53008f145b20/UVR_MDXNET_9482.onnx', VS_LEN = 29704436;
+async function vsModel(prog){ const c = await rawGet('al:v9'); if (c instanceof Blob && c.size === VS_LEN) return await c.arrayBuffer(); const q = await fetch(VS_URL); if (!q.ok) throw new Error('Trenner nicht erreichbar'); const rd = q.body.getReader(), ch = []; let n = 0; for (;;){ const z = await rd.read(); if (z.done) break; ch.push(z.value); n += z.value.length; prog(n / VS_LEN); } const b = new Blob(ch); if (b.size !== VS_LEN) throw new Error('Trenner unvollständig'); await rawSet('al:v9', b); return await b.arrayBuffer(); }
+function mkFFT(n){ const c = new Float32Array(n / 2), s = new Float32Array(n / 2); for (let i = 0; i < n / 2; i++){ c[i] = Math.cos(2 * Math.PI * i / n); s[i] = Math.sin(2 * Math.PI * i / n); }
+  return (re, im) => { for (let i = 1, j = 0; i < n; i++){ let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } } for (let L = 2; L <= n; L <<= 1){ const h = L >> 1, st = n / L; for (let i = 0; i < n; i += L) for (let k = 0; k < h; k++){ const wr = c[k * st], wi = -s[k * st], u = i + k, a = u + h, xr = re[a] * wr - im[a] * wi, xi = re[a] * wi + im[a] * wr; re[a] = re[u] - xr; im[a] = im[u] - xi; re[u] += xr; im[u] += xi; } } }; }
+/* FFT der Länge 6144 = 3 × 2048 */
+function mkFFT3(n){ const M = n / 3, f = mkFFT(M), R = [0, 1, 2].map(() => new Float32Array(M)), I = [0, 1, 2].map(() => new Float32Array(M)), c = new Float32Array(n), s = new Float32Array(n); for (let i = 0; i < n; i++){ c[i] = Math.cos(2 * Math.PI * i / n); s[i] = -Math.sin(2 * Math.PI * i / n); }
+  return (re, im) => { for (let m = 0; m < M; m++) for (let q = 0; q < 3; q++){ R[q][m] = re[3 * m + q]; I[q][m] = im[3 * m + q]; } for (let q = 0; q < 3; q++) f(R[q], I[q]); for (let k = 0; k < n; k++){ const m = k % M, k2 = 2 * k % n; re[k] = R[0][m] + R[1][m] * c[k] - I[1][m] * s[k] + R[2][m] * c[k2] - I[2][m] * s[k2]; im[k] = I[0][m] + R[1][m] * s[k] + I[1][m] * c[k] + R[2][m] * s[k2] + I[2][m] * c[k2]; } }; }
+async function alVocal(prog, gpu){ const g = await vsModel(f => prog(0, f)); const buf = await (await fetch(audioURL)).arrayBuffer(); const dec = await decodeOff(buf, 44100); if (Math.abs(dec.sampleRate - 44100) > 1) throw new Error('Abtastrate'); const L = dec.getChannelData(0), Rr = dec.numberOfChannels > 1 ? dec.getChannelData(1) : L, len = L.length;
+  const N = 6144, H = 1024, T = 256, F = 2048, tr = N / 2, C = H * (T - 1), gen = C - 2 * tr, fft = mkFFT3(N), win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  const X = [], A = []; const at = (x, i) => i >= 0 && i < len ? x[i] : 0; const re = new Float32Array(N), im = new Float32Array(N); const nC = Math.ceil(len / gen), out = new Float32Array(len);
+  const url = URL.createObjectURL(new Blob([AL_WORKER(gpu)], { type: 'text/javascript' })), w = new Worker(url); let wd = 0; const ask = (m, tf) => new Promise((res, rej) => { clearTimeout(wd); wd = setTimeout(() => rej(new Error('Trenner antwortet nicht')), 90000); w.onerror = e => rej(new Error(e.message || 'Worker')); w.onmessage = e => { clearTimeout(wd); e.data.err ? rej(new Error(e.data.err)) : res(e.data); }; w.postMessage(m, tf); });
+  try { await ask({ sk: [{ g: g }] }, [g]);
+    for (let q = 0; q < nC; q++){ const s0 = q * gen - tr, x = new Float32Array(4 * F * T);
+      for (let t = 0; t < T; t++){ const p = s0 + t * H - N / 2; for (let i = 0; i < N; i++){ let k = p + i; if (k < s0) k = 2 * s0 - k; else if (k >= s0 + C) k = 2 * (s0 + C - 1) - k; re[i] = at(L, k) * win[i]; im[i] = at(Rr, k) * win[i]; } fft(re, im); for (let k = 3; k < F; k++){ const j = N - k; x[k * T + t] = (re[k] + re[j]) / 2; x[F * T + k * T + t] = (im[k] - im[j]) / 2; x[2 * F * T + k * T + t] = (im[k] + im[j]) / 2; x[3 * F * T + k * T + t] = (re[j] - re[k]) / 2; } }
+      const y = (await ask({ i: q, x: x, dims: [1, 4, F, T] }, [x.buffer])).y; const o = new Float32Array(C + N), nn = new Float32Array(C + N);
+      /* Rücktransformation nur der Summe beider Kanäle: conj-FFT */
+      for (let t = 0; t < T; t++){ re.fill(0); im.fill(0); for (let k = 0; k < F; k++){ const a = (y[k * T + t] + y[2 * F * T + k * T + t]) / 2, b = (y[F * T + k * T + t] + y[3 * F * T + k * T + t]) / 2; re[k] = a; im[k] = -b; if (k){ re[N - k] = a; im[N - k] = b; } } fft(re, im); for (let i = 0; i < N; i++){ o[t * H + i] += re[i] / N * win[i]; nn[t * H + i] += win[i] * win[i]; } }
+      for (let i = 0; i < gen; i++){ const d = q * gen + i; if (d >= len) break; const z = N / 2 + tr + i; out[d] = o[z] / Math.max(nn[z], 1e-8) * 1.035; } prog(1, (q + 1) / nC); await sleep(0); } }
+  finally { clearTimeout(wd); w.terminate(); URL.revokeObjectURL(url); }
+  let ev = 0, em = 0; for (let i = 0; i < len; i += 5){ ev += out[i] * out[i]; em += (L[i] + Rr[i]) * (L[i] + Rr[i]) / 4; } if (!isFinite(ev) || ev < em * 0.002 || ev > em * 1.6) throw new Error('Trennung unplausibel');
+  const off = new OfflineAudioContext(1, Math.ceil(len / 44100 * 16000), 16000), b = off.createBuffer(1, len, 44100); b.copyToChannel(out, 0); const src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start(); return new Float32Array((await off.startRendering()).getChannelData(0)); }
 /* Stereomitte: dort steht fast immer der Gesang */
 function fftR(re, im, inv){ const n = re.length; for (let i = 1, j = 0; i < n; i++){ let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } } for (let L = 2; L <= n; L <<= 1){ const h = L >> 1, st = n / L; for (let k = 0; k < h; k++){ const wr = FC[k * st], wi = inv ? FS[k * st] : -FS[k * st]; for (let i = k; i < n; i += L){ const a = i + h, xr = re[a] * wr - im[a] * wi, xi = re[a] * wi + im[a] * wr; re[a] = re[i] - xr; im[a] = im[i] - xi; re[i] += xr; im[i] += xi; } } } }
 const FC = new Float32Array(512), FS = new Float32Array(512); for (let i = 0; i < 512; i++){ FC[i] = Math.cos(2 * Math.PI * i / 1024); FS[i] = Math.sin(2 * Math.PI * i / 1024); }
@@ -882,17 +905,35 @@ async function alGpu(lvl){ if (lvl > 0 || !navigator.gpu) return false; try { co
 const alLvl = v => { try { if (v == null) return +(localStorage.getItem('hookAl') || 0); localStorage.setItem('hookAl', v); } catch (e) {} return 0; };
 let alRun = -1; /* >= 0: Rechnung läuft. Stürzt die App dabei ab, wird beim nächsten Mal der sparsamere Weg genommen */
 document.addEventListener('visibilitychange', () => { if (alRun >= 0) alLvl(document.hidden ? alRun : alRun + 1); }); window.addEventListener('pagehide', () => { if (alRun >= 0) alLvl(alRun); });
-async function alignSong(st, lvl){ const de = guessLang() === 'german'; const W = lines.map(l => String(l.text).split(/\s+/).filter(Boolean).map(w => alNorm(/^\d+$/.test(w.replace(/\W/g, '')) ? ((de ? NUM_DE : NUM_EN)[+w.replace(/\W/g, '')] || w) : w)));
+/* Zahlen ausschreiben, so wie sie gesungen werden */
+function numWord(n, de){ if (n > 9999) return null; const A = de ? NUM_DE : NUM_EN; if (n <= 12) return A[n]; if (de){ const S = { 16: 'sechzehn', 17: 'siebzehn' }, Z = ['', '', 'zwanzig', 'dreissig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig']; if (n < 20) return S[n] || A[n - 10] + 'zehn'; const e = x => x === 1 ? 'ein' : A[x]; if (n < 100) return (n % 10 ? e(n % 10) + 'und' : '') + Z[n / 10 | 0]; if (n >= 1100 && n < 2000) return numWord(n / 100 | 0, true) + 'hundert' + (n % 100 ? numWord(n % 100, true) : ''); if (n < 1000) return e(n / 100 | 0) + 'hundert' + (n % 100 ? numWord(n % 100, true) : ''); return e(n / 1000 | 0) + 'tausend' + (n % 1000 ? numWord(n % 1000, true) : ''); }
+  const T = 'thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), Z = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']; if (n < 20) return T[n - 13]; if (n < 100) return Z[n / 10 | 0] + (n % 10 ? A[n % 10] : ''); if (n >= 1100 && n < 2100 && n % 100 && !(n >= 2000 && n < 2010)) return numWord(n / 100 | 0, false) + numWord(n % 100, false); if (n < 1000) return A[n / 100 | 0] + 'hundred' + (n % 100 ? numWord(n % 100, false) : ''); return A[n / 1000 | 0] + 'thousand' + (n % 1000 ? numWord(n % 1000, false) : ''); }
+/* Wort -> Buchstaben; null = wird nicht gesungen (Striche, Emojis, „x2“) */
+function alTok(w, de){ if (/^[(\[]?(x\s?\d+|\d+\s?x)[)\]]?[.,!]?$/i.test(w)) return null; const x = w.replace(/\d+/g, m => { const v = m.length < 5 ? numWord(+m, de) : null; return v || ''; }).replace(/&/g, de ? 'und' : 'and').replace(/\+/g, de ? 'plus' : 'plus').replace(/%/g, de ? 'prozent' : 'percent'); const y = x.toLowerCase().replace(/ß/g, 'ss').replace(/[’`´]/g, "'").normalize('NFD').replace(/[^a-z']/g, ''); return /[a-z]/.test(y) ? y : null; }
+/* Einwürfe in Klammern singt Suno oft leise, gleichzeitig oder gar nicht: erst ohne sie rechnen, dann in die Lücken legen */
+function alWords(text, de){ let d = 0; const ws = String(text).split(/\s+/).filter(Boolean).map(w => { const o = /^[^\w]*\(/.test(w) || d > 0; d += (w.match(/\(/g) || []).length - (w.match(/\)/g) || []).length; if (d < 0) d = 0; return { t: alTok(w, de), o: o }; }); if (!ws.some(w => w.t && !w.o)) ws.forEach(w => { w.o = false; }); return ws; }
+const alMix = Es => { if (Es.length === 1) return Es[0]; const T = Math.min(...Es.map(e => e.T)), V = Es[0].V, d = new Float32Array(T * V), n = Es.length; for (let i = 0; i < d.length; i++){ let x = 0; for (let k = 0; k < n; k++) x += Math.exp(Es[k].d[i]); d[i] = Math.log(x / n + 1e-30); } return { d: d, T: T, V: V }; };
+async function alignSong(st, lvl){ const de = guessLang() === 'german'; const LW = lines.map(l => alWords(l.text, de)); const IX = []; LW.forEach((w, i) => { if (w.some(x => x.t && !x.o)) IX.push(i); }); const W = IX.map(i => LW[i].filter(x => x.t && !x.o).map(x => x.t)); if (!W.length) throw new Error('Kein singbarer Text');
   await alDownload(st); alRun = lvl; alLvl(lvl + 1); st('Höre genau hin … 0 %'); const pcm = await getPCM(); let gpu = await alGpu(lvl), A = null, R, C; const p1 = f => st('Höre genau hin … ' + Math.round(f * 100) + ' % · HOOK offen lassen');
   if (gpu){ try { A = await alEmit(pcm, p1, true); R = alPath(A, W); C = alConf(A, R); if (mean(C) < -5.5) throw new Error('GPU-Ergebnis unplausibel'); } catch (e) { logErr('GPU', String(e && e.message || e)); gpu = false; A = null; } }
   if (!A){ A = await alEmit(pcm, p1, false); R = alPath(A, W); C = alConf(A, R); } const c1 = mean(C);
-  let M = null; if (c1 < -1.2){ st('Zweiter Durchgang, nur Gesang …'); const cen = await alCenter(); if (cen){ const B = await alEmit(cen, f => st('Zweiter Durchgang, nur Gesang … ' + Math.round(f * 100) + ' %'), gpu); const T = Math.min(A.T, B.T); M = { d: new Float32Array(T * A.V), T: T, V: A.V }; for (let i = 0; i < M.d.length; i++) M.d[i] = Math.log((Math.exp(A.d[i]) + Math.exp(B.d[i])) / 2 + 1e-30); } }
-  /* Mehrere Rechenwege stimmen je Zeile ab: Einigkeit = sicher, Streit = Zeile markieren */
-  st('Vergleiche die Ergebnisse …'); const N = M || A; const V = []; for (const v of [[N, 0.1, 0.2, 0], [A, 0.1, 0.2, 0], [N, 0.05, 0.05, 0], [A, 0.05, 0.05, 0], [N, 0.1, 0.2, -9], [A, 0.1, 0.2, -9], [N, 0, 0, 0]]){ if (!M && v[0] === A && V.length && V.length % 2) continue; V.push(alPath(v[0], W, v[1], v[2], v[3])); await sleep(0); }
-  C = alConf(N, V[0]); R = []; const dv = []; { let k = 0; const far = (a, b, m) => { let x = 0; for (let q = k; q < k + m; q++) x = Math.max(x, Math.abs(a[q].a - b[q].a) * 0.02); return x; }; W.forEach(w => { const m = w.length; let b = V[0], bs = 1e9; V.forEach(a => { const z = V.reduce((x, y) => x + Math.min(1, far(a, y, m)), 0); if (z < bs - 1e-6){ bs = z; b = a; } }); dv.push(Math.max(...V.map(y => far(b, y, m)))); R.push(...b.slice(k, k + m)); k += m; }); }
-  let k = 0, uns = 0; const r2 = x => Math.round(x * 100) / 100; lines.forEach((l, li) => { const m = W[li].length; if (!m) return; const ws = R.slice(k, k + m), cs = C.slice(k, k + m); k += m; l.wt = ws.map(w => r2(w.a * 0.02)); l.we = ws.map((w, j) => r2(Math.max(w.a * 0.02 + 0.12, w.e * 0.02 + 0.1))); for (let j = 1; j < m; j++) if (l.wt[j] <= l.wt[j - 1]) l.wt[j] = r2(l.wt[j - 1] + 0.04); for (let j = 0; j < m - 1; j++) if (l.we[j] > l.wt[j + 1]) l.we[j] = l.wt[j + 1]; l.t = l.wt[0]; l.end = null; const pv = lines.slice(0, li).reverse().find(q => q.wt); if (pv && l.t <= pv.t + 0.05) dv[li] = 9;
-    l._conf = Math.max(0, Math.min(1, 1 + mean(cs) / 8)); l.unsure = dv[li] > 0.3 || mean(cs) < -5 || Math.min(...cs) < -7; if (l.unsure) uns++; });
-  const n = R.length, ok = lines.reduce((s, l) => s + (l.unsure ? 0 : l.wt ? l.wt.length : 0), 0); return { hit: ok, n: n, src: 'align', unsure: uns, at: Date.now(), c: r2(c1), gpu: gpu ? 1 : 0 }; }
+  /* Zweiter und dritter Blick: Stereomitte und – mit Grafikchip – der herausgetrennte Gesang */
+  let B = null, V = null; if (c1 < -1){ if (gpu){ try { const v = await alVocal((k, f) => st((k ? 'Trenne den Gesang … ' : 'Einmaliger Download (30 MB) … ') + Math.round(f * 100) + ' %'), gpu); V = await alEmit(v, f => st('Höre nur den Gesang … ' + Math.round(f * 100) + ' %'), gpu); if (!(mean(alConf(V, alPath(V, W))) > Math.max(-7, c1 - 1.5))) V = null; } catch (e) { V = null; logErr('Trenner', String(e && e.message || e)); } }
+    try { const cen = await alCenter(); if (cen) B = await alEmit(cen, f => st('Letzter Durchgang … ' + Math.round(f * 100) + ' %'), gpu); } catch (e) { logErr('Mitte', String(e && e.message || e)); } }
+  st('Vergleiche die Ergebnisse …'); const p = [0.1, 0.2, 0], p0 = [0.05, 0.05, 0], p9 = [0.1, 0.2, -9], pz = [0, 0, 0]; let N, L;
+  if (V && B){ const AV = alMix([A, V]); N = alMix([A, B, V]); L = [[N, p], [N, p9], [AV, p], [V, p], [AV, p0], [alMix([B, V]), p9], [alMix([A, B]), p9]]; }
+  else if (V){ N = alMix([A, V]); L = [[N, p], [N, p9], [V, p], [A, p], [N, p0]]; }
+  else if (B){ N = alMix([A, B]); L = [[N, p], [A, p], [N, p0], [A, p0], [N, p9], [A, p9], [N, pz]]; }
+  else { N = A; L = [[A, p], [A, p0], [A, p9], [A, pz]]; }
+  const VT = []; for (const v of L){ VT.push(alPath(v[0], W, ...v[1])); await sleep(0); }
+  C = alConf(N, VT[0]); R = []; const dv = []; { let k = 0; const far = (a, b, m) => { let x = 0; for (let q = k; q < k + m; q++) x = Math.max(x, Math.abs(a[q].a - b[q].a) * 0.02); return x; }; W.forEach(w => { const m = w.length; let b = VT[0], bs = 1e9; VT.forEach(a => { const z = VT.reduce((x, y) => x + Math.min(1, far(a, y, m)), 0); if (z < bs - 1e-6){ bs = z; b = a; } }); dv.push(Math.max(...VT.map(y => far(b, y, m)))); R.push(...b.slice(k, k + m)); k += m; }); }
+  const r2 = x => Math.round(x * 100) / 100, F = 0.02; let k = 0, uns = 0, pt = -1; const TL = []; W.forEach((w, q) => { const ws = R.slice(k, k + w.length), cs = C.slice(k, k + w.length); k += w.length; const a = ws.map(x => x.a * F), e = ws.map(x => Math.max(x.a * F + 0.12, x.e * F + 0.1)); for (let j = 1; j < a.length; j++) if (a[j] <= a[j - 1]) a[j] = a[j - 1] + 0.04; let u = dv[q] > 0.3 || mean(cs) < -5 || Math.min(...cs) < -7; if (a[0] <= pt + 0.05) u = true; pt = Math.max(pt, a[0]); TL.push({ a: a, e: e, u: u, c: mean(cs) }); });
+  lines.forEach((l, li) => { const q = IX.indexOf(li); if (q < 0){ l.t = null; l.wt = l.we = null; l.end = null; l.unsure = false; return; } const z = TL[q], ws = LW[li], n = ws.length, a = new Array(n).fill(null), e = new Array(n).fill(null); let g = 0; ws.forEach((w, j) => { if (w.t && !w.o){ a[j] = z.a[g]; e[j] = z.e[g]; g++; } });
+    const nl = TL[q + 1] ? TL[q + 1].a[0] : A.T * F; for (let j = 0; j < n; j++){ if (a[j] != null) continue; let m = j; while (m < n && a[m] == null) m++; const lo = j ? e[j - 1] : Math.max(q ? TL[q - 1].e[TL[q - 1].e.length - 1] : 0, (a[m] || 0) - 1.2), hi = m < n ? a[m] : Math.min(nl, lo + 4); const grp = ws.slice(j, m), sung = grp.filter(w => w.t); let ok = null;
+      const f0 = Math.floor(lo / F), f1 = Math.floor(hi / F), ch = sung.reduce((x, w) => x + w.t.length, 0); if (sung.length && f1 - f0 > ch * 1.5 + 4){ try { const sub = { d: N.d.subarray(f0 * N.V, Math.min(N.T, f1) * N.V), T: Math.min(N.T, f1) - f0, V: N.V }; const r = alPath(sub, [sung.map(w => w.t)]); if (mean(alConf(sub, r)) > -4) ok = r; } catch (er) {} }
+      let c = 0; const step = Math.min(0.28, Math.max(0.05, (hi - lo) / (m - j + 0.5))); const base = j ? lo : Math.max(lo, hi - step * (m - j)); for (let y = j; y < m; y++){ if (ok && ws[y].t){ a[y] = lo + ok[c].a * F; e[y] = lo + ok[c].e * F + 0.1; c++; } else { a[y] = y > j && ok ? a[y - 1] + 0.05 : base + step * (y - j); e[y] = a[y] + step; } } j = m - 1; }
+    for (let j = 1; j < n; j++) if (a[j] <= a[j - 1]) a[j] = a[j - 1] + 0.04; l.wt = a.map(r2); l.we = e.map((x, j) => r2(Math.max(a[j] + 0.05, j + 1 < n ? Math.min(x, a[j + 1]) : x))); l.t = l.wt[0]; l.end = null; l._conf = Math.max(0, Math.min(1, 1 + z.c / 8)); l.unsure = z.u; if (z.u) uns++; });
+  const all = lines.reduce((s, l) => s + (l.wt ? l.wt.length : 0), 0), ok = lines.reduce((s, l) => s + (l.unsure || !l.wt ? 0 : l.wt.length), 0); return { hit: ok, n: lines.reduce((s, l) => s + String(l.text).split(/\s+/).filter(Boolean).length, 0), tn: all, src: 'align', unsure: uns, at: Date.now(), c: r2(c1), gpu: gpu ? 1 : 0, voc: V ? 1 : 0 }; }
 
 /* ================= Render-Engine ================= */
 const cv = $('cv'); const ctx = cv.getContext('2d');
@@ -910,7 +951,11 @@ function moodK(){ if (S.mood === 'calm') return 0.6; if (S.mood === 'hot') retur
 const ori = () => S.fmt === 'youtube' ? 'l' : 'p';
 /* Sicherer Bereich: Instagram verdeckt oben ~270 px, unten ~670 px, rechts ~130 px */
 let SAFE = { cx: 540, cy: 800, w: 830, h: 640 };
-function applyFmt(){ const l = ori() === 'l'; const w = l ? 1920 : 1080, h = l ? 1080 : 1920; if (cv.width !== w || cv.height !== h){ cv.width = W = w; cv.height = H = h; } SAFE = l ? { cx: 960, cy: 540, w: 1400, h: 640 } : { cx: 540, cy: 800, w: 830, h: 640 }; cv.classList.toggle('land', l); shKey = ''; chLayCache.clear(); dirty = true; }
+/* Vorschau rechnet kleiner als der Export – auf dem Display ist kein Unterschied zu sehen. Wird es eng, geht sie automatisch eine Stufe runter */
+let Q = 1, qLv = 0; const QL = [0.667, 0.5, 0.4];
+function setQ(q){ const w = Math.round(W * q / 2) * 2, h = Math.round(H * q / 2) * 2; if (q === Q && cv.width === w && cv.height === h) return; Q = q; cv.width = w; cv.height = h; dirty = true; }
+const pvQ = () => setQ(QL[qLv]);
+function applyFmt(){ const l = ori() === 'l'; W = l ? 1920 : 1080; H = l ? 1080 : 1920; bmClear(); if (!exporting && !offExp) pvQ(); SAFE = l ? { cx: 960, cy: 540, w: 1400, h: 640 } : { cx: 540, cy: 800, w: 830, h: 640 }; cv.classList.toggle('land', l); shKey = ''; chLayCache.clear(); dirty = true; }
 
 /* ---------- Hilfen fürs Zeichnen ---------- */
 const bgCache = {};
@@ -923,7 +968,7 @@ function drawCover(c, im, x, y, w, h, zoom, fx, fy){
 }
 const blurMap = new WeakMap();
 function blurOf(im){ const L0 = W > H; const st = im instanceof HTMLImageElement; if (st){ const h = blurMap.get(im); if (h && h.l === L0) return h.c; }
-  const C = cached('blur' + (L0 ? 'l' : 'p'), () => [[270, 480], [68, 120], [26, 46], [90, 160], [270, 480]].map(q => { const c = L0 ? mkC(q[1], q[0]) : mkC(q[0], q[1]); c.getContext('2d').imageSmoothingQuality = 'high'; return c; }));
+  const C = cached('blur' + (L0 ? 'l' : 'p'), () => [[180, 320], [60, 106], [26, 46], [90, 160], [270, 480]].map(q => { const c = L0 ? mkC(q[1], q[0]) : mkC(q[0], q[1]); c.getContext('2d').imageSmoothingQuality = 'high'; return c; }));
   drawCover(C[0].getContext('2d'), im, 0, 0, C[0].width, C[0].height); for (let i = 1; i < 5; i++) C[i].getContext('2d').drawImage(C[i - 1], 0, 0, C[i].width, C[i].height);
   if (st){ const c = mkC(C[4].width, C[4].height); c.getContext('2d').drawImage(C[4], 0, 0); blurMap.set(im, { l: L0, c: c }); return c; } return C[4]; }
 function wrapWords(words, fk, size, maxW){ ctx.font = fnt(fk, size); const sp = ctx.measureText(' ').width; const rows = []; let cur = [], w = 0;
@@ -931,7 +976,12 @@ function wrapWords(words, fk, size, maxW){ ctx.font = fnt(fk, size); const sp = 
   if (cur.length) rows.push({ idx: cur, w: w }); return { rows: rows, sp: sp }; }
 let noiseTex = null;
 function noiseFrames(){ if (noiseTex) return noiseTex; noiseTex = []; for (let f = 0; f < 3; f++){ const c = mkC(360, 640), x = c.getContext('2d'); const id = x.createImageData(360, 640); for (let i = 0; i < id.data.length; i += 4){ const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } x.putImageData(id, 0, 0); noiseTex.push(c); } return noiseTex; }
-function grain(t, a){ const N = noiseFrames(); ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'overlay'; ctx.imageSmoothingEnabled = true; ctx.drawImage(N[Math.floor(t * 24) % 3], 0, 0, W, H); ctx.restore(); }
+function grain(t, a){ if (qLv > 0 && !offExp && !exporting) return; const N = noiseFrames(); ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'overlay'; ctx.imageSmoothingEnabled = true; ctx.drawImage(N[Math.floor(t * 24) % 3], 0, 0, W, H); ctx.restore(); }
+/* Abdunkeln, Textschatten und Vignette sind je Look gleich: einmal rechnen, dann nur noch auflegen */
+const shdC = {}; function shade(base, a, v){ const k = [W, base.toFixed(3), a, v].join('|'); let c = shdC[k]; if (!c){ const ks = Object.keys(shdC); if (ks.length > 5) delete shdC[ks[0]]; c = shdC[k] = mkC(W / 4, H / 4); const x = c.getContext('2d'); x.scale(0.25, 0.25); x.fillStyle = 'rgba(0,0,0,' + base + ')'; x.fillRect(0, 0, W, H);
+    if (a){ const g = x.createRadialGradient(SAFE.cx, SAFE.cy, 40, SAFE.cx, SAFE.cy, 760); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    if (v){ const R = Math.hypot(W, H) / 2, g = x.createRadialGradient(W / 2, H / 2, R * 0.5, W / 2, H / 2, R * 1.05); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + v + ')'); x.fillStyle = g; x.fillRect(0, 0, W, H); } }
+  ctx.drawImage(c, 0, 0, W, H); }
 function vignette(a){ const R = Math.hypot(W, H) / 2; const g = ctx.createRadialGradient(W / 2, H / 2, R * 0.5, W / 2, H / 2, R * 1.05); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + a + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 
 /* ================= Szenen: Gruppen, Vorrat, Schnittplan ================= */
@@ -1011,20 +1061,27 @@ function chunkLay(c, fk, maxFs, up){ const key = c.a.i + ':' + c.idx[0] + '|' + 
   const ws = c.idx.map(j => { const w = String(c.a.words[j]).replace(/[,;:]+$/, ''); return up ? w.toLocaleUpperCase('de-DE') : w; }); let fs = maxFs, wr = null; const mr = W > H ? 2 : Math.min(3, ws.length);
   for (; fs >= 60; fs -= 4){ wr = wrapWords(ws, fk, fs, SAFE.w); if (wr.rows.length <= mr && wr.rows.length * fs * 1.04 <= SAFE.h && wr.rows.every(x => x.w <= SAFE.w)) break; }
   ctx.font = fnt(fk, fs); r = { ws: ws, wr: wr, fs: fs, lh: fs * 1.04, ww: ws.map(w => ctx.measureText(w).width) }; if (chLayCache.size > 600) chLayCache.clear(); chLayCache.set(key, r); return r; }
+/* Jedes Wort samt weichem Schatten wird einmal gezeichnet und dann nur noch bewegt */
+let BM = []; function bmClear(){ BM.forEach(b => b.forEach(x => { x.c.width = x.c.height = 0; })); BM = []; }
+function wordBm(Y, j, o, col){ let b = Y.bm; if (!b || BM.indexOf(b) < 0){ b = Y.bm = new Map(); BM.push(b); if (BM.length > 8){ const z = BM.shift(); z.forEach(x => { x.c.width = x.c.height = 0; }); } }
+  const k = j + col + (o.shadow || '') + Q; let e = b.get(k); if (e) return e; const pad = o.shadow ? 64 : 24, w = Y.ww[j] + pad * 2, h = Y.fs * 1.5 + pad * 2, bl = pad + Y.fs * 1.08; const c = mkC(w * Q, h * Q), x = c.getContext('2d'); x.setTransform(Q, 0, 0, Q, 0, 0); x.font = fnt(o.font, Y.fs); x.textBaseline = 'alphabetic'; if (o.shadow){ x.shadowColor = o.shadow; x.shadowBlur = 34 * Q; x.shadowOffsetY = 3 * Q; } x.fillStyle = col; x.fillText(Y.ws[j], pad, bl); e = { c: c, x: pad, y: bl, w: c.width / Q, h: c.height / Q }; b.set(k, e); return e; }
 let emC = null, emK = '';
 function emSet(){ const k = ver + '|' + (P.reg && P.reg.em ? P.reg.em.length : 0); if (emC && emK === k) return emC; let w = P.reg && P.reg.em; if (!w || !w.length){ const c = {}; lines.forEach(l => l.text.split(/\s+/).forEach(x => { x = normW(x); if (x.length >= 6) c[x] = (c[x] || 0) + 1; })); w = Object.keys(c).filter(x => c[x] > 1).sort((a, b) => c[b] - c[a]).slice(0, 8); } emC = new Set(w); emK = k; return emC; }
-function drawText(t, o){ const EM = o.acc ? emSet() : null;
+function drawText(t, o){ const EM = o.acc ? emSet() : null; const colOf = (Y, j) => EM && EM.has(normW(Y.ws[j])) ? o.acc : o.ink;
   const C = buildChunks(), k = chunkAt(t); if (k < 0) return; const fst = exportRange ? exportRange.fk : -1;
   const one = (c, alpha, dy) => { const Y = chunkLay(c, o.font, Math.round(o.max * S.txt * (W > H ? 0.86 : 1)), o.up); const E = c.idx.map((gj, j) => c.k === fst && j === 0 ? 1 : easeOut(clamp((t - c.a.wt[gj] + LEAD) / 0.22)));
     const rows = Y.wr.rows, rE = rows.map(r => Math.max.apply(null, r.idx.map(j => E[j]))); const vh = rE.reduce((a, b) => a + b, 0) * Y.lh; let y = SAFE.cy - vh / 2 + dy;
     ctx.font = fnt(o.font, Y.fs); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = o.ink;
     rows.forEach((r, ri) => { if (rE[ri] <= 0) return; let vw = 0; r.idx.forEach((j, q) => { vw += (Y.ww[j] + (q ? Y.wr.sp : 0)) * E[j]; }); let x = SAFE.cx - vw / 2;
       r.idx.forEach((j, q) => { const e = E[j]; if (e <= 0) return; x += q ? Y.wr.sp * e : 0; const cx = x + Y.ww[j] * e / 2, by = y + Y.fs * 0.8 + (1 - e) * 14; ctx.save(); ctx.globalAlpha = alpha * clamp((e - 0.62) / 0.34); ctx.translate(cx, by); const z = 0.93 + 0.07 * e; ctx.scale(z, z);
-        if (o.shadow){ ctx.shadowColor = o.shadow; ctx.shadowBlur = 34; ctx.shadowOffsetY = 3; } if (EM) ctx.fillStyle = EM.has(normW(Y.ws[j])) ? o.acc : o.ink; ctx.fillText(Y.ws[j], -Y.ww[j] / 2, 0); ctx.restore(); x += Y.ww[j] * e; });
+        const b = wordBm(Y, j, o, colOf(Y, j)); ctx.drawImage(b.c, -Y.ww[j] / 2 - b.x, -b.y, b.w, b.h); ctx.restore(); x += Y.ww[j] * e; });
       y += rE[ri] * Y.lh; }); };
   const c = C[k]; if (k > 0 && k !== fst){ const pv = C[k - 1], q = clamp((t - c.st + LEAD) / 0.1); if (q < 1 && c.st - pv.en < 0.05) one(pv, 1 - q, -q * 24); }
   if (t < c.en){ const nx = C[k + 1]; const out = nx && nx.st - c.en < 0.05 ? 0 : clamp((t - c.en + 0.18) / 0.18); one(c, 1 - out, -out * 18); }
+  if (!offExp && !tileMode && C[k + 1]){ const Y = chunkLay(C[k + 1], o.font, Math.round(o.max * S.txt * (W > H ? 0.86 : 1)), o.up); const n = Y.ws.length; for (let j = 0; j < n; j++) if (!Y.bm || !Y.bm.has(j + colOf(Y, j) + (o.shadow || '') + Q)){ wordBm(Y, j, o, colOf(Y, j)); break; } }
 }
+/* Bewegt sich gerade Text? Sonst reichen 30 Bilder pro Sekunde */
+function txtLive(t){ const C = buildChunks(), k = chunkAt(t), c = C[k]; if (C[k + 1] && C[k + 1].st - LEAD - t < 0.02) return true; if (!c) return false; if (t > c.en - 0.2 && t < c.en + 0.05) return true; return c.idx.some(j => { const d = t - c.a.wt[j] + LEAD; return d > -0.02 && d < 0.26; }); }
 function textShade(a){ const g = ctx.createRadialGradient(SAFE.cx, SAFE.cy, 40, SAFE.cx, SAFE.cy, 760); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 function glowBg(c, t, base){ ctx.fillStyle = base; ctx.fillRect(0, 0, W, H); const m = moodK(), pu = punchAt(t); ctx.save(); ctx.globalCompositeOperation = 'screen'; const R = Math.max(W, H) * 0.55;
   c.forEach((col, i) => { const x = W / 2 + Math.sin(t * (0.16 + i * 0.05) * m + i * 2.1) * W * 0.45, y = H / 2 + Math.cos(t * (0.12 + i * 0.04) * m + i * 1.3) * H * 0.4; const g = ctx.createRadialGradient(x, y, 0, x, y, R * (1 + pu * 0.08)); g.addColorStop(0, rgba(col, 0.8)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }); ctx.restore(); }
@@ -1037,13 +1094,13 @@ function drawKino(t){ const pl = palOf('kino'), s = shotAt(t), src = srcOf(s);
   if (src){ ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); drawScene(ctx, t, W, H, src, s); } else glowBg([pl.g || '#33415E', mix(pl.g || '#33415E', '#000000', 0.5)], t, '#07080B');
   if (pl.g){ ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.62; ctx.fillStyle = pl.g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   gradeAll(t, s, src);
-  ctx.fillStyle = 'rgba(0,0,0,' + (0.14 + S.dark * 0.6).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); textShade(0.42); vignette(0.32);
+  shade(0.14 + S.dark * 0.6, 0.42, 0.32);
   drawText(t, { font: 'boska', max: STY.kino.max, up: S.upper, ink: pl.ink, acc: pl.acc, shadow: 'rgba(0,0,0,0.55)' }); grain(t, 0.1); }
 function drawFluss(t){ const pl = palOf('fluss'), s = shotAt(t), src = srcOf(s), pu = punchAt(t);
   if (src){ const B = blurOf(src); const z = 1.25 + pu * 0.05; ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(B, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.45; ctx.translate(W / 2, H / 2); ctx.rotate(0.5 + Math.sin(t * 0.2) * 0.35); const q = Math.hypot(W, H) / Math.min(W, H) * 1.1; ctx.drawImage(B, -W * q / 2, -H * q / 2, W * q, H * q); ctx.restore();
     if (!pl.img){ ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = 0.75; const a = t * 0.15, g = ctx.createLinearGradient(W / 2 - Math.cos(a) * W / 2, H / 2 - Math.sin(a) * H / 2, W / 2 + Math.cos(a) * W / 2, H / 2 + Math.sin(a) * H / 2); pl.c.forEach((c, i) => g.addColorStop(i / 2, c)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   } else { const c = pl.img ? STY.fluss.pals[1].c : pl.c; glowBg(c, t, mix(c[2], '#000000', 0.6)); }
-  ctx.fillStyle = 'rgba(0,0,0,' + (0.16 + S.dark * 0.8).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); textShade(0.22);
+  shade(0.16 + S.dark * 0.8, 0.22, 0);
   drawText(t, { font: 'satoshi', max: STY.fluss.max, up: S.upper, ink: '#FFFFFF', acc: '#FFE08A', shadow: 'rgba(0,0,0,0.28)' }); grain(t, 0.05); }
 let duo = null;
 function drawPoster(t){ const pl = palOf('poster'), s = shotAt(t), src = srcOf(s); const darkInk = lum(pl.ink) < 0.5;
@@ -1055,7 +1112,7 @@ function drawPoster(t){ const pl = palOf('poster'), s = shotAt(t), src = srcOf(s
 
 let exportRange = null, fontsOK = 0;
 const DRAW = { kino: drawKino, fluss: drawFluss, poster: drawPoster };
-function draw(t){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+function draw(t){ ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
   try { (DRAW[S.style] || drawKino)(t); } catch (e) { logErr('Zeichnen', e && e.message, e && e.stack); }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; }
 
@@ -1162,8 +1219,8 @@ async function offSupported(){
   return !!(await pickVCodec(1080, 1920, 30)); }
 async function pickVCodec(w, h, fps){ for (const c of ['avc1.42e02a', 'avc1.42e028', 'avc1.4d002a', 'avc1.640028', 'avc1.640033']){ try { const r = await VideoEncoder.isConfigSupported({ codec: c, width: w, height: h, bitrate: 10e6, framerate: fps }); if (r.supported) return c; } catch (e) {} } return null; }
 function exUI(msg, f){ $('exBar').style.width = (f * 100).toFixed(1) + '%'; $('exPct').textContent = Math.round(f * 100) + ' %'; $('exT').textContent = msg; }
-function exShow(){ $('exHold').appendChild(cv); $('exOv').classList.add('on'); exUI('Bereite vor …', 0); }
-function exHide(){ $('exOv').classList.remove('on'); $('pvWrap').appendChild(cv); dirty = true; try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+function exShow(){ $('exHold').appendChild(cv); $('exOv').classList.add('on'); setQ(1); exUI('Bereite vor …', 0); }
+function exHide(){ pvQ(); $('exOv').classList.remove('on'); $('pvWrap').appendChild(cv); dirty = true; try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
 const fmtRest = s => { s = Math.max(0, Math.round(s)); return s < 60 ? s + ' s' : Math.round(s / 60) + ' min'; };
 const baseName = () => slug(P.title) + (S.fmt === 'youtube' ? '-youtube' : '');
 async function runOffline(jobs){
@@ -1227,7 +1284,7 @@ async function exportJobs(jobs){
   const out = []; for (const j of jobs){ const r = await realtimeExport(j.a, j.b, j.tag); if (!r) break; out.push(r); } return out.length ? out : null;
 }
 function coverTime(a, b){ const C = buildChunks().filter(c => c.st >= a - 0.1 && c.lastE <= b + 0.1); if (!C.length) return a; const c = S.len === 'full' ? (C.find(x => isChorus(x.a.sec)) || C[0]) : C[0]; return Math.min(c.en - 0.06, c.a.wt[c.idx[c.idx.length - 1]] + 0.3); }
-async function makeCover(){ const r = getRange(), t = coverTime(r[0], r[1]); audio.pause(); offExp = true; EX.inp = {}; let b = null; try { await exClose(); await exFrame(t); draw(t); b = await new Promise(q => cv.toBlob(q, 'image/jpeg', 0.93)); } finally { await exClose(); offExp = false; dirty = true; } return b; }
+async function makeCover(){ const r = getRange(), t = coverTime(r[0], r[1]); audio.pause(); offExp = true; setQ(1); EX.inp = {}; let b = null; try { await exClose(); await exFrame(t); draw(t); b = await new Promise(q => cv.toBlob(q, 'image/jpeg', 0.93)); } finally { await exClose(); offExp = false; pvQ(); } return b; }
 async function saveCardThumb(){ try { if (!PID || !getTimeline().length) return; const r = getRange(), t = coverTime(r[0], r[1]); tileMode = true; draw(t); tileMode = false; const c = mkC(360, 520); drawCover(c.getContext('2d'), cv, 0, 0, 360, 520, 1, 0.5, 0.36); dirty = true; const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); if (b) await dbSet('thumb', b); } catch (e) { tileMode = false; } }
 
 /* ================= Backup ================= */
@@ -1319,7 +1376,7 @@ function tStats(){ const n = lines.reduce((s, l) => s + l.text.split(/\s+/).filt
 function renderTiming(){ if (!$('tChk').classList.contains('hide')) return renderChk();
   const s = tStats(); const pct = !lines.length ? 0 : s.hit != null ? Math.round(s.hit / Math.max(1, s.n) * 100) : Math.round(s.timed / lines.length * 100);
   $('tRing').style.background = 'conic-gradient(' + (s.uns ? '#FDBA74' : '#fff') + ' 0 ' + pct + '%,rgba(255,255,255,.1) 0)'; $('tPct').textContent = lines.length ? pct + '%' : '–';
-  $('tStat').innerHTML = !lines.length ? '<b>Keine Lyrics</b>Füge sie unter „Song“ ein' : !s.timed ? '<b>Noch nicht getimt</b>Tippe auf „KI-Timing“' : '<b>' + (s.hit != null ? s.hit + ' von ' + s.n + ' Wörtern sicher' : s.timed + ' von ' + lines.length + ' Zeilen') + '</b>' + (s.src === 'groq' || s.src === 'local' ? 'Nur grobes Timing. „KI-Timing neu“ rechnet es genau.' : s.uns ? s.uns + (s.uns === 1 ? ' Zeile' : ' Zeilen') + ' bitte kurz prüfen' : 'Alles sitzt ✓');
+  $('tStat').innerHTML = !lines.length ? '<b>Keine Lyrics</b>Füge sie unter „Song“ ein' : !s.timed ? '<b>Noch nicht getimt</b>Tippe auf „KI-Timing“' : '<b>' + (s.hit != null ? s.hit + ' von ' + s.n + ' Wörtern sicher' : s.timed + ' von ' + lines.length + ' Zeilen') + '</b>' + (s.src === 'groq' || s.src === 'local' ? 'Nur grobes Timing. „KI-Timing neu“ rechnet es genau.' : s.uns ? s.uns + (s.uns === 1 ? ' Zeile' : ' Zeilen') + ' bitte kurz prüfen' : 'Alles sitzt ✓') + (s.src === 'align' && P.tStat.voc == null ? '<br>„KI-Timing neu“ rechnet jetzt noch genauer.' : s.src === 'align' && !P.tStat.gpu ? '<br>Sparmodus: ohne Grafikchip gerechnet.' : '');
   const hu = hookUns(), nu = lines.filter(l => l.unsure).length; $('btnChk').classList.toggle('hide', !nu); $('btnChk').textContent = hu.length ? hu.length + (hu.length === 1 ? ' Zeile' : ' Zeilen') + ' im Hook prüfen' : nu + (nu === 1 ? ' Zeile prüfen' : ' Zeilen prüfen');
   $('btnAiTime').textContent = s.timed ? 'KI-Timing neu' : 'KI-Timing starten';
   $('rShift').value = S.shift; $('vShift').textContent = (S.shift >= 0 ? '+' : '') + S.shift.toFixed(2).replace('.', ',') + ' s';
@@ -1438,13 +1495,21 @@ async function refreshThumb(){ await saveCardThumb(); if (thumbURLs[PID]){ URL.r
 function wzFinish(){ $('wiz').classList.remove('on'); showView('ed'); renderEd(); bump(); refreshThumb(); if (lines.some(l => l.unsure)) setTimeout(() => toast('Ein paar Zeilen bitte kurz prüfen (Timing)'), 900); }
 
 /* ---------- Hauptschleife ---------- */
-let lastT = -1, waveDirty = true;
+let lastT = -1, waveDirty = true, dirtyNow = false;
 function drawWave(){ const c = $('wave'); const dpr = Math.min(3, window.devicePixelRatio || 2); const w = c.clientWidth, h = c.clientHeight; if (!w) return; if (c.width !== Math.round(w * dpr)){ c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); const n = Math.floor(w / 5); const pr = duration ? audio.currentTime / duration : 0; const pk = TLW.peaks;
   for (let i = 0; i < n; i++){ const v = pk ? pk[Math.floor(i / n * pk.length)] : 0.3 + 0.5 * Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23)); const hh = Math.max(3, v * h * 0.9); x.fillStyle = i / n < pr ? '#FFFFFF' : 'rgba(235,235,245,0.28)'; rr(x, i * 5, (h - hh) / 2, 3, hh, 1.5); x.fill(); } }
-function loop(){ requestAnimationFrame(loop); if (offExp || view !== 'ed') return; if (exporting){ const t = audio.currentTime; syncDecks(t, true); draw(t); if (rtRec){ const f = clamp((t - rtRec.a) / (rtRec.b - rtRec.a)); exUI(fmt(t - rtRec.a) + ' / ' + fmt(rtRec.b - rtRec.a) + '\nEchtzeit-Aufnahme · Display an lassen', f); if (t >= rtRec.b - 0.02 || audio.ended) rtRec.stop(false); } return; }
-  const t = audio.currentTime || 0; const playing = !audio.paused;
-  if (playing || dirty || t !== lastT){ if (loopR && playing && t >= loopR[1] - 0.03){ audio.currentTime = loopR[0]; return; } syncDecks(t, playing); draw(t); if (!playing || (loop.n = (loop.n || 0) + 1) % 8 === 0) $('amb').getContext('2d').drawImage(cv, 0, 0, 18, 32); dirty = playing; lastT = t; $('tm').textContent = fmt(t) + ' / ' + fmt(duration); drawWave(); if (curDr === 'timing'){ drawTL(); chkTick(); } }
+/* Gleichmäßige Uhr: audio.currentTime springt auf dem iPhone in kleinen Stufen */
+const CK = { b: 0, n: 0, r: null }; function playT(){ const a = audio.currentTime || 0; if (audio.paused || audio.seeking){ CK.r = null; return a; } const n = performance.now(); if (CK.r == null){ CK.b = a; CK.n = n; CK.r = a; return a; } let e = CK.b + (n - CK.n) / 1000 * audio.playbackRate; const d = a - e; if (Math.abs(d) > 0.15) e = a; else e += d * 0.06; e = Math.max(e, CK.r - 0.001); CK.b = e; CK.n = n; CK.r = e; return e; }
+const PF = { l: 0, e: 16, n: 0, i: 0 };
+function ambDraw(){ const c = cached('amb', () => mkC(6, 10)), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, 6, 10); const y = $('amb').getContext('2d'); y.imageSmoothingEnabled = true; y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, 18, 32); }
+function loop(now){ requestAnimationFrame(loop); if (offExp || view !== 'ed') return; if (exporting){ const t = audio.currentTime; syncDecks(t, true); draw(t); if (rtRec){ const f = clamp((t - rtRec.a) / (rtRec.b - rtRec.a)); exUI(fmt(t - rtRec.a) + ' / ' + fmt(rtRec.b - rtRec.a) + '\nEchtzeit-Aufnahme · Display an lassen', f); if (t >= rtRec.b - 0.02 || audio.ended) rtRec.stop(false); } return; }
+  const playing = !audio.paused, t = playT();
+  if (playing || dirty || t !== lastT){ if (loopR && playing && t >= loopR[1] - 0.03){ audio.currentTime = loopR[0]; CK.r = null; return; }
+    if (playing){ const dt = now - PF.l; PF.l = now; if (dt < 200){ PF.e += (dt - PF.e) * 0.05; PF.n++; if (PF.n > 90 && PF.e > 24 && qLv < QL.length - 1){ qLv++; PF.n = 0; PF.e = 16; pvQ(); } } PF.i++; } else PF.n = 0;
+    const cut = loop.sh !== shotAt(t).i; if (!playing || cut || dirtyNow || PF.i % 2 === 0 || txtLive(t)){ dirtyNow = false; syncDecks(t, playing); draw(t); }
+    if (cut || !playing){ loop.sh = shotAt(t).i; ambDraw(); } dirty = playing; lastT = t;
+    const tx = fmt(t) + ' / ' + fmt(duration); if (tx !== loop.tx){ loop.tx = tx; $('tm').textContent = tx; } if (!playing || PF.i % 6 === 0) drawWave(); if (curDr === 'timing' && (!playing || PF.i % 2 === 0)){ drawTL(); chkTick(); } }
   else if (dirtyTL){ dirtyTL = false; drawTL(); drawWave(); }
   if (curDr === 'timing' && playing){ const L = getTimeline(); const c = curIdx(L, t); const cur = c >= 0 ? L[c].i : -1; if (cur !== loop.cur){ loop.cur = cur; document.querySelectorAll('#lnList .ln.cur').forEach(e => e.classList.remove('cur')); const el = document.querySelector('#lnList .ln[data-i="' + cur + '"]'); if (el) el.classList.add('cur'); } } }
 function setPlayIcon(){ $('icPlay').innerHTML = audio.paused ? '<path d="M7 4.5v15l13-7.5z"/>' : '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>'; }
