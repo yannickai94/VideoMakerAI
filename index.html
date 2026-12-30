@@ -435,7 +435,7 @@ html{background:#2B2A4A}body{background:var(--base);min-height:100vh;min-height:
 <input type="file" id="fBak" hidden>
 <script>
 /* ===== Fehler-Protokoll ===== */
-const HOOK_VER = '8.8'; let logBuf = []; const logSeen = new Set();
+const HOOK_VER = '9.0'; let logBuf = []; const logSeen = new Set();
 try { logBuf = JSON.parse(localStorage.getItem('hook_log') || '[]'); } catch (e) { logBuf = []; }
 function logErr(kind, msg, stack){
   try {
@@ -543,6 +543,7 @@ function setAudioBlob(blob, name){
   return new Promise(res => { readyCbs.push(res); setTimeout(res, 8000); });
 }
 audio.addEventListener('loadedmetadata', () => { duration = isFinite(audio.duration) ? audio.duration : 0; audioReady = true; dirty = true; readyCbs.splice(0).forEach(f => f()); if (typeof onAudioReady === 'function') onAudioReady(); });
+audio.addEventListener('durationchange', () => { const d = audio.duration; if (isFinite(d) && d > 0 && Math.abs(d - duration) > 0.05){ duration = d; if (audioReady) bump(); } }); /* Safari nennt die Länge manchmal erst später */
 audio.addEventListener('error', () => { readyCbs.splice(0).forEach(f => f()); });
 let actx = null, srcNode, gainNode, streamDest;
 function ensureGraph(){
@@ -570,7 +571,7 @@ async function getPCM48(){ if (pcm48 && pcm48.url === audioURL) return pcm48.buf
 /* ===== Analyse: Energie & Tempo (deterministisch, für Export identisch) ===== */
 let ana = null;
 async function buildAna(){
-  const pcm = await getPCM(); const url = audioURL; const hop = 320; const n = Math.floor(pcm.length / hop); if (n < 20) return;
+  const pcm = await getPCM(); const url = audioURL; if (!duration && pcm.length){ duration = pcm.length / 16000; bump(); } const hop = 320; const n = Math.floor(pcm.length / hop); if (n < 20) return;
   const e = new Float32Array(n), lo = new Float32Array(n); let lp = 0;
   for (let f = 0; f < n; f++){ let q = 0, ql = 0; const o = f * hop; for (let k = 0; k < hop; k += 2){ const v = pcm[o + k]; q += v * v; lp += (v - lp) * 0.06; ql += lp * lp; } e[f] = Math.sqrt(q / (hop / 2)); lo[f] = Math.sqrt(ql / (hop / 2)); if (f % 4000 === 3999) await sleep(0); }
   const srt = Array.from(e).sort((a, b) => a - b); const p95 = srt[Math.floor(n * 0.95)] || 1; const srtl = Array.from(lo).sort((a, b) => a - b); const l95 = srtl[Math.floor(n * 0.95)] || 1;
@@ -582,9 +583,11 @@ async function buildAna(){
 function eAt(t){ if (!ana) return 0.5; const f = clamp(Math.floor(t * 50), 0, ana.n - 1); return ana.sm[f]; }
 function kickAt(t){ if (!ana) return 0; const f = clamp(Math.floor(t * 50), 2, ana.n - 1); let mx = 0; for (let k = 0; k < 6 && f - k >= 2; k++){ const d = ana.lo[f - k] - ana.lo[f - k - 2]; if (d > 0.12) mx = Math.max(mx, Math.min(1, d * 2.2) * Math.exp(-k * 0.45)); } return mx; }
 function energyRange(a, b){ if (!ana) return 0.5; const i0 = clamp(Math.floor(a * 50), 0, ana.n - 1), i1 = clamp(Math.floor(b * 50), i0 + 1, ana.n); let s = 0; for (let i = i0; i < i1; i++) s += ana.e[i]; return s / (i1 - i0); }
+/* Takt-Suche im Hintergrund, damit die Bedienung nicht stockt */
+function beatJob(pcm){ return new Promise(res => { let w = null, u = ''; const end = v => { clearTimeout(to); if (w) w.terminate(); URL.revokeObjectURL(u); res(v); }, to = setTimeout(() => end(null), 60000); try { u = URL.createObjectURL(new Blob(['const clamp = ' + clamp.toString() + ';' + trackBeats.toString() + ';onmessage = e => { let r = null; try { r = trackBeats(e.data, 16000); } catch (x) { postMessage({ err: String(x) }); return; } postMessage({ r: r }); };'], { type: 'text/javascript' })); w = new Worker(u); w.onmessage = e => { if (e.data.err) logErr('Warnung', 'Tempo: ' + e.data.err); end(e.data.r || null); }; w.onerror = () => end(null); w.postMessage(pcm); } catch (e) { end(null); } }); }
 async function estimateBeat(){
   try { const key = (P.audioName || '') + '|' + Math.round(duration || 0); if (P.beat && P.beat.v === 2 && P.beat.key === key) return;
-    const pcm = await getPCM(); const r = trackBeats(pcm, 16000); if (!r) return; P.beat = Object.assign({ key: key, v: 2 }, r); bump(); save();
+    const pcm = await getPCM(); const r = await beatJob(pcm); if (!r) return; P.beat = Object.assign({ key: key, v: 2 }, r); bump(); save();
   } catch (e) { logErr('Warnung', 'Tempo: ' + (e && e.message)); }
 }
 /* Beat-Tracker: Tempo grob schätzen, dann jeden Schlag einzeln verfolgen (dynamische Programmierung) */
@@ -671,7 +674,7 @@ function guessLang(){ const DE = new Set('ich und der das nicht du wir ist mein 
   let de = 0, en = 0; lines.forEach(l => String(l.text).toLowerCase().replace(/[^a-zäöüß' ]/g, ' ').split(/\s+/).forEach(w => { if (DE.has(w)) de++; if (EN.has(w)) en++; })); return de >= en ? 'german' : 'english'; }
 
 /* ================= KI-Timing (Whisper) ================= */
-const AI_WORKER = `
+const AI_WORKER = `const _M = WebAssembly.Memory; WebAssembly.Memory = function(d){ if (d && d.shared && d.maximum > 16384){ let x; for (const m of [16384, 12288, 8192, 6144]){ try { return new _M({ initial: d.initial, maximum: m, shared: true }); } catch (e){ x = e; } } throw x; } return new _M(d); }; WebAssembly.Memory.prototype = _M.prototype;
 let T = null, asr = null, asrM = '';
 async function lib(){ if (!T){ T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3'); T.env.allowLocalModels = false; } return T; }
 const prog = id => p => { if (p.status === 'progress' && p.total) self.postMessage({ id, type: 'load', file: p.file, loaded: p.loaded, total: p.total }); };
@@ -799,7 +802,7 @@ async function aiTime(st){
   aiTiming = true; let okRes = null; const lvl = alLvl();
   if (P.lyricsRaw && !lines.some(l => l.wt)) reparse();
   if (lvl < 2){ let wl = null; try { try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} okRes = await alignSong(st, lvl); P.tStat = okRes; save(); bump(); st(okRes.unsure ? okRes.unsure + (okRes.unsure === 1 ? ' Zeile' : ' Zeilen') + ' bitte prüfen' : 'Alle Wörter sitzen ✓'); }
-    catch (e) { okRes = null; logErr('Alignment', String(e && e.message || e)); st('Präzises Timing gerade nicht möglich – nutze Whisper …'); } finally { if (alRun >= 0) alLvl(alRun); alRun = -1; try { if (wl) wl.release(); } catch (e) {} }
+    catch (e) { okRes = null; logErr('Alignment', String(e && e.message || e)); st('Präzises Timing gerade nicht möglich – nutze Whisper …'); } finally { alEnd(); alMark(0); if (alRun >= 0) alLvl(alRun); alRun = -1; try { if (wl) wl.release(); } catch (e) {} }
     if (okRes){ aiTiming = false; return okRes; } }
   try {
     const AW = await asrWords(st); const pcm = asrCache.pcm;
@@ -846,9 +849,11 @@ const AL = {"A":"H4sIAAAAAAAC/71Zy3ITRxTVSDIeD9iWB1MxZpHHJomSIv1+UCE4DknlBZuERbK
 const AL_VOC = { "'": 28, a: 4, b: 20, c: 23, d: 16, e: 6, f: 27, g: 17, h: 18, i: 5, j: 25, k: 14, l: 15, m: 13, n: 7, o: 8, p: 21, q: 29, r: 12, s: 11, t: 10, u: 9, v: 24, w: 22, x: 30, y: 19, z: 26 };
 /* 10 288 Zeichen des Modells -> 26 Buchstaben, Apostroph, Pause (0) und Rest (1) */
 const AL_MAP = [[0,0],[4,0],[7668,28],[3859,4],[9870,4],[1851,4],[4621,4],[8580,4],[3425,20],[40,23],[7699,16],[2802,6],[5369,6],[4150,6],[3188,6],[10104,27],[4039,17],[8345,18],[1489,5],[3539,5],[8706,5],[9597,25],[9308,14],[9354,15],[1422,13],[3401,7],[5262,8],[9051,8],[6122,8],[4939,8],[7851,21],[2545,29],[3270,12],[6500,11],[3898,11],[276,10],[9755,9],[9453,9],[6927,9],[6513,24],[2917,22],[4496,30],[5054,19],[9798,26]];
-const AL_WORKER = gpu => `importScripts('${AL_ORT}${gpu ? 'ort.webgpu.min.js' : 'ort.wasm.min.js'}'); ort.env.wasm.wasmPaths = '${AL_ORT}'; ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; let S = [];
+/* iOS verweigert die 4 GB, die onnxruntime vorsorglich reserviert. Mit einer kleineren Obergrenze startet es. */
+const WMEM = "const _M = WebAssembly.Memory; WebAssembly.Memory = function(d){ if (d && d.shared && d.maximum > 16384){ let x; for (const m of [16384, 12288, 8192, 6144]){ try { return new _M({ initial: d.initial, maximum: m, shared: true }); } catch (e){ x = e; } } throw x; } return new _M(d); }; WebAssembly.Memory.prototype = _M.prototype; ";
+const AL_WORKER = gpu => WMEM + `importScripts('${AL_ORT}${gpu ? 'ort.webgpu.min.js' : 'ort.wasm.min.js'}'); ort.env.wasm.wasmPaths = '${AL_ORT}'; ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; let S = [];
 self.onmessage = async e => { const d = e.data; try {
-  if (d.sk){ for (const s of d.sk) S.push(await ort.InferenceSession.create(new Uint8Array(s.g), { executionProviders: ['${gpu ? 'webgpu' : 'wasm'}'], graphOptimizationLevel: 'all', ...(s.w ? { externalData: [{ path: 'w', data: new Uint8Array(s.w) }] } : {}) })); self.postMessage({ ready: 1 }); return; }
+  if (d.sk){ for (const s of S){ try { await s.release(); } catch (er) {} } S = []; for (const s of d.sk) S.push(await ort.InferenceSession.create(new Uint8Array(s.g), { executionProviders: ['${gpu ? 'webgpu' : 'wasm'}'], graphOptimizationLevel: 'all', enableCpuMemArena: false, enableMemPattern: false, ...(s.w ? { externalData: [{ path: 'w', data: new Uint8Array(s.w) }] } : {}) })); self.postMessage({ ready: 1 }); return; }
   let t = new ort.Tensor('float32', d.x, d.dims); for (const s of S){ const r = await s.run({ [s.inputNames[0]]: t }); t = r[s.outputNames[0]]; } let y = new Float32Array(t.data); if (t.dims[2] === 10288){ const M = ${JSON.stringify(AL_MAP)}, T = t.dims[1], z = new Float32Array(T * 31); for (let f = 0; f < T; f++){ const o = f * 10288; let m = -1e9, q = 0; for (let k = 0; k < 10288; k++) if (y[o + k] > m) m = y[o + k]; for (let k = 0; k < 10288; k++) q += Math.exp(y[o + k] - m); const p = new Float64Array(31); let u = 0; for (const a of M){ const w = Math.exp(y[o + a[0]] - m) / q; p[a[1]] += w; u += w; } p[1] = Math.max(0, 1 - u); for (let k = 0; k < 31; k++) z[f * 31 + k] = Math.log(p[k] + 1e-12); } y = z; } const dm = t.dims[2] === 10288 ? [1, t.dims[1], 31] : Array.from(t.dims); t.dispose && t.dispose(); self.postMessage({ i: d.i, y: y, dims: dm }, [y.buffer]);
 } catch (err){ self.postMessage({ err: String(err && err.message || err) }); } };`;
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -859,14 +864,17 @@ async function alPart(k, prog){ const key = 'al:o4:' + k; const c = await rawGet
 async function alDownload(st){ const T = AL.r.map(p => p.reduce((s, r) => s + r[1] - r[0], 0)), tot = T.reduce((a, b) => a + b, 0), g = T.map(() => 0); let was = 0; for (let k = 0; k < T.length; k++){ await alPart(k, n => { g[k] = n; const p = Math.round(g.reduce((a, b) => a + b, 0) / tot * 100); if (p !== was){ was = p; st('Einmaliger Download (240 MB) … ' + p + ' % · HOOK offen lassen'); } }); } }
 async function alPack(k, tab){ const b = await rawGet('al:o4:' + k); if (!(b instanceof Blob)) throw new Error('Timing-Modell unvollständig'); const src = new Uint8Array(await b.arrayBuffer()); let len = 0; tab.forEach(t => { len += (t[1] + 63) >> 6 << 6; }); const out = new Uint8Array(len); let o = 0; tab.forEach(t => { let base = 0; for (const r of AL.r[k]){ if (t[0] >= r[0] && t[0] < r[1]){ out.set(src.subarray(base + t[0] - r[0], base + t[0] - r[0] + t[1]), o); break; } base += r[1] - r[0]; } o += (t[1] + 63) >> 6 << 6; }); return out.buffer; }
 /* Ein Modellteil über alle Fenster, auf mehreren Workern parallel */
-async function alStage(k, X, nW, tick, gpu){ const sk = [{ g: await gunz(k === 0 ? AL.A : AL.B), w: await alPack(k, AL.w[k]) }]; if (k === 6) sk.push({ g: await gunz(AL.C), w: await alPack(6, AL.w[7]) });
-  const url = URL.createObjectURL(new Blob([AL_WORKER(gpu)], { type: 'text/javascript' })); const Y = new Array(X.length); let nx = 0; const ws = [];
-  try { await Promise.all(Array.from({ length: Math.min(nW, X.length) }, () => new Promise((res, rej) => { const w = new Worker(url); ws.push(w); let wd = 0; const dog = () => { clearTimeout(wd); if (gpu) wd = setTimeout(() => rej(new Error('GPU antwortet nicht')), 90000); }; dog(); const next = () => { if (nx >= X.length){ clearTimeout(wd); return res(); } const i = nx++; const x = X[i]; X[i] = null; w.postMessage({ i: i, x: x.d, dims: x.s }, [x.d.buffer]); };
-      w.onerror = e => rej(new Error(e.message || 'Worker')); w.onmessage = e => { dog(); const d = e.data; if (d.err){ clearTimeout(wd); gpu = false; } if (d.err) return rej(new Error(d.err)); if (d.ready) return next(); Y[d.i] = { d: d.y, s: d.dims }; tick(); next(); }; w.postMessage({ sk: sk }); }))); }
-  finally { ws.forEach(w => w.terminate()); URL.revokeObjectURL(url); } return Y; }
+let AP = null; /* dieselben Worker für alle Teile und Durchgänge, damit iOS nur einmal Speicher reserviert */
+function alEnd(){ if (AP){ AP.ws.forEach(w => w.terminate()); URL.revokeObjectURL(AP.url); AP = null; } }
+function alPool(gpu){ if (AP && AP.gpu === gpu && AP.ws.length) return AP; alEnd(); const url = URL.createObjectURL(new Blob([AL_WORKER(gpu)], { type: 'text/javascript' })), n = gpu ? 1 : Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1)); AP = { gpu: gpu, url: url, ws: Array.from({ length: n }, () => new Worker(url)) }; return AP; }
+function alAsk(w, m, tf, gpu, name){ return new Promise((res, rej) => { const to = setTimeout(() => rej(new Error((name || 'GPU') + ' antwortet nicht')), gpu ? 90000 : 240000); w.onerror = e => { clearTimeout(to); if (e.preventDefault) e.preventDefault(); rej(new Error(e.message || 'Rechenkern startet nicht')); }; w.onmessage = e => { clearTimeout(to); e.data.err ? rej(new Error(e.data.err)) : res(e.data); }; w.postMessage(m, tf || []); }); }
+async function alStage(k, X, tick, gpu){ const sk = [{ g: await gunz(k === 0 ? AL.A : AL.B), w: await alPack(k, AL.w[k]) }]; if (k === 6) sk.push({ g: await gunz(AL.C), w: await alPack(6, AL.w[7]) });
+  const pool = alPool(gpu), Y = new Array(X.length), todo = X.map((x, i) => i); let err = null; const drop = (w, e) => { err = e; w.terminate(); pool.ws = pool.ws.filter(x => x !== w); };
+  const run = async w => { try { await alAsk(w, { sk: sk }, null, gpu); } catch (e) { return drop(w, e); } while (todo.length){ const i = todo.shift(), x = X[i]; try { const d = await alAsk(w, { i: i, x: x.d, dims: x.s }, null, gpu); Y[i] = { d: d.y, s: d.dims }; X[i] = null; tick(); } catch (e) { todo.push(i); return drop(w, e); } } };
+  await Promise.all(pool.ws.slice().map(run)); if (todo.length && pool.ws.length) await run(pool.ws[0]); for (let i = 0; i < X.length; i++) if (!Y[i]) throw err || new Error('Timing unvollständig'); return Y; }
 /* Audio -> log-Wahrscheinlichkeit je Buchstabe, 50 Bilder pro Sekunde */
 async function alEmit(pcm, prog, gpu){ const SR = 16000, CH = 14 * SR, PAD = 1.6 * SR, W = [], X = []; for (let a = 0; a < pcm.length - 800; a += CH){ const lo = Math.max(0, a - PAD), hi = Math.min(pcm.length, a + CH + PAD); const c = new Float32Array(hi - lo); let m = 0, v = 0; for (let i = lo; i < hi; i++) m += pcm[i]; m /= hi - lo; for (let i = lo; i < hi; i++) v += (pcm[i] - m) * (pcm[i] - m); v = Math.sqrt(v / (hi - lo)) + 1e-7; for (let i = lo; i < hi; i++) c[i - lo] = (pcm[i] - m) / v; W.push({ k: Math.round((a - lo) / 320), n: Math.floor((Math.min(pcm.length, a + CH) - a) / 320) }); X.push({ d: c, s: [1, c.length] }); }
-  const n = X.length, cost = [2.2, 1, 1, 1, 1, 1, 1], tot = cost.reduce((a, b) => a + b, 0) * n; let done = 0, Y = X; const nW = gpu ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1)); for (let k = 0; k < 7; k++) Y = await alStage(k, Y, nW, () => { done += cost[k]; prog(done / tot); }, gpu);
+  const n = X.length, cost = [2.2, 1, 1, 1, 1, 1, 1], tot = cost.reduce((a, b) => a + b, 0) * n; let done = 0, Y = X; const t0 = performance.now(); for (let k = 0; k < 7; k++) Y = await alStage(k, Y, () => { done += cost[k]; const f = done / tot, el = (performance.now() - t0) / 1000; prog(f, el > 12 && f > 0.06 && f < 1 ? el / f - el : 0); }, gpu);
   const T = W.reduce((s, w) => s + w.n, 0), V = 31, LP = new Float32Array(T * V); let o = 0; if (Y.some(y => { for (let i = 0; i < y.d.length; i += 97) if (!isFinite(y.d[i])) return true; return false; })) throw new Error('GPU-Rechenfehler'); W.forEach((w, i) => { const y = Y[i], F = y.s[1]; for (let t = 0; t < w.n; t++, o++){ const f = Math.min(F - 1, w.k + t) * V; let mx = -1e9, s = 0; for (let j = 0; j < V; j++) mx = Math.max(mx, y.d[f + j]); for (let j = 0; j < V; j++) s += Math.exp(y.d[f + j] - mx); s = Math.log(s); for (let j = 0; j < V; j++) LP[o * V + j] = y.d[f + j] - mx - s; } }); return { d: LP, T: T, V: V }; }
 /* ---------- Gesang vom Rest trennen (MDX-Net, nur mit Grafikchip) ---------- */
 const VS_URL = 'https://huggingface.co/seanghay/uvr_models/resolve/6f4fc0cfb0717c9033ffed12471a53008f145b20/UVR_MDXNET_9482.onnx', VS_LEN = 29704436;
@@ -879,7 +887,7 @@ function mkFFT3(n){ const M = n / 3, f = mkFFT(M), R = [0, 1, 2].map(() => new F
 async function alVocal(prog, gpu){ const g = await vsModel(f => prog(0, f)); const buf = await (await fetch(audioURL)).arrayBuffer(); const dec = await decodeOff(buf, 44100); if (Math.abs(dec.sampleRate - 44100) > 1) throw new Error('Abtastrate'); const L = dec.getChannelData(0), Rr = dec.numberOfChannels > 1 ? dec.getChannelData(1) : L, len = L.length;
   const N = 6144, H = 1024, T = 256, F = 2048, tr = N / 2, C = H * (T - 1), gen = C - 2 * tr, fft = mkFFT3(N), win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
   const X = [], A = []; const at = (x, i) => i >= 0 && i < len ? x[i] : 0; const re = new Float32Array(N), im = new Float32Array(N); const nC = Math.ceil(len / gen), out = new Float32Array(len);
-  const url = URL.createObjectURL(new Blob([AL_WORKER(gpu)], { type: 'text/javascript' })), w = new Worker(url); let wd = 0; const ask = (m, tf) => new Promise((res, rej) => { clearTimeout(wd); wd = setTimeout(() => rej(new Error('Trenner antwortet nicht')), 90000); w.onerror = e => rej(new Error(e.message || 'Worker')); w.onmessage = e => { clearTimeout(wd); e.data.err ? rej(new Error(e.data.err)) : res(e.data); }; w.postMessage(m, tf); });
+  const w = alPool(gpu).ws[0], ask = (m, tf) => alAsk(w, m, tf, gpu, 'Trenner');
   try { await ask({ sk: [{ g: g }] }, [g]);
     for (let q = 0; q < nC; q++){ const s0 = q * gen - tr, x = new Float32Array(4 * F * T);
       for (let t = 0; t < T; t++){ const p = s0 + t * H - N / 2; for (let i = 0; i < N; i++){ let k = p + i; if (k < s0) k = 2 * s0 - k; else if (k >= s0 + C) k = 2 * (s0 + C - 1) - k; re[i] = at(L, k) * win[i]; im[i] = at(Rr, k) * win[i]; } fft(re, im); for (let k = 3; k < F; k++){ const j = N - k; x[k * T + t] = (re[k] + re[j]) / 2; x[F * T + k * T + t] = (im[k] - im[j]) / 2; x[2 * F * T + k * T + t] = (im[k] + im[j]) / 2; x[3 * F * T + k * T + t] = (re[j] - re[k]) / 2; } }
@@ -887,7 +895,7 @@ async function alVocal(prog, gpu){ const g = await vsModel(f => prog(0, f)); con
       /* Rücktransformation nur der Summe beider Kanäle: conj-FFT */
       for (let t = 0; t < T; t++){ re.fill(0); im.fill(0); for (let k = 0; k < F; k++){ const a = (y[k * T + t] + y[2 * F * T + k * T + t]) / 2, b = (y[F * T + k * T + t] + y[3 * F * T + k * T + t]) / 2; re[k] = a; im[k] = -b; if (k){ re[N - k] = a; im[N - k] = b; } } fft(re, im); for (let i = 0; i < N; i++){ o[t * H + i] += re[i] / N * win[i]; nn[t * H + i] += win[i] * win[i]; } }
       for (let i = 0; i < gen; i++){ const d = q * gen + i; if (d >= len) break; const z = N / 2 + tr + i; out[d] = o[z] / Math.max(nn[z], 1e-8) * 1.035; } prog(1, (q + 1) / nC); await sleep(0); } }
-  finally { clearTimeout(wd); w.terminate(); URL.revokeObjectURL(url); }
+  catch (e) { alEnd(); throw e; }
   let ev = 0, em = 0; for (let i = 0; i < len; i += 5){ ev += out[i] * out[i]; em += (L[i] + Rr[i]) * (L[i] + Rr[i]) / 4; } if (!isFinite(ev) || ev < em * 0.002 || ev > em * 1.6) throw new Error('Trennung unplausibel');
   const off = new OfflineAudioContext(1, Math.ceil(len / 44100 * 16000), 16000), b = off.createBuffer(1, len, 44100); b.copyToChannel(out, 0); const src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start(); return new Float32Array((await off.startRendering()).getChannelData(0)); }
 /* Stereomitte: dort steht fast immer der Gesang */
@@ -911,9 +919,10 @@ function alConf(E, R){ return R.map(w => { let s = 0; for (let c = 0; c < w.n; c
 const mean = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 async function alGpu(lvl){ if (lvl > 0 || !navigator.gpu) return false; try { const a = await navigator.gpu.requestAdapter(); return !!a && !a.isFallbackAdapter && !(a.info && a.info.isFallbackAdapter); } catch (e) { return false; } }
 const timeErr = e => { const m = String(e && e.message || e); return /fetch|import|module|network|load failed|erreichbar/i.test(m) ? 'Keine Verbindung. Das Timing braucht beim ersten Mal Internet' : 'Fehler: ' + m.slice(0, 80); };
-const alLvl = v => { try { if (v == null) return +(localStorage.getItem('hookAl') || 0); localStorage.setItem('hookAl', v); } catch (e) {} return 0; };
+const alLvl = v => { try { if (v == null) return +(localStorage.getItem('hookAl9') || 0); localStorage.setItem('hookAl9', v); } catch (e) {} return 0; };
+const alMark = v => { try { v ? localStorage.setItem('hookAlOn', v) : localStorage.removeItem('hookAlOn'); } catch (e) {} };
 let alRun = -1; /* >= 0: Rechnung läuft. Stürzt die App dabei ab, wird beim nächsten Mal der sparsamere Weg genommen */
-document.addEventListener('visibilitychange', () => { if (alRun >= 0) alLvl(document.hidden ? alRun : alRun + 1); }); window.addEventListener('pagehide', () => { if (alRun >= 0) alLvl(alRun); });
+document.addEventListener('visibilitychange', () => { if (alRun >= 0) alLvl(document.hidden ? alRun : alRun + 1); }); window.addEventListener('pagehide', () => { alMark(0); if (alRun >= 0) alLvl(alRun); });
 /* Zahlen ausschreiben, so wie sie gesungen werden */
 function numWord(n, de){ if (n > 9999) return null; const A = de ? NUM_DE : NUM_EN; if (n <= 12) return A[n]; if (de){ const S = { 16: 'sechzehn', 17: 'siebzehn' }, Z = ['', '', 'zwanzig', 'dreissig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig']; if (n < 20) return S[n] || A[n - 10] + 'zehn'; const e = x => x === 1 ? 'ein' : A[x]; if (n < 100) return (n % 10 ? e(n % 10) + 'und' : '') + Z[n / 10 | 0]; if (n >= 1100 && n < 2000) return numWord(n / 100 | 0, true) + 'hundert' + (n % 100 ? numWord(n % 100, true) : ''); if (n < 1000) return e(n / 100 | 0) + 'hundert' + (n % 100 ? numWord(n % 100, true) : ''); return e(n / 1000 | 0) + 'tausend' + (n % 1000 ? numWord(n % 1000, true) : ''); }
   const T = 'thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), Z = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']; if (n < 20) return T[n - 13]; if (n < 100) return Z[n / 10 | 0] + (n % 10 ? A[n % 10] : ''); if (n >= 1100 && n < 2100 && n % 100 && !(n >= 2000 && n < 2010)) return numWord(n / 100 | 0, false) + numWord(n % 100, false); if (n < 1000) return A[n / 100 | 0] + 'hundred' + (n % 100 ? numWord(n % 100, false) : ''); return A[n / 1000 | 0] + 'thousand' + (n % 1000 ? numWord(n % 1000, false) : ''); }
@@ -935,8 +944,8 @@ function alMissing(E0, W, TL, vox){ const F = 0.02, V = E0.V, E = { d: new Float
     if (!best || best.sc < -1.0) return; scan(a, best.a[0] - 0.05, q, dep + 1); out.push({ after: q, src: best.u.q, t: best.a[0], e: best.e, c: best.c }); scan(best.e, b, q, dep + 1); };
   const D = E.T * F; for (let q = -1; q < TL.length; q++){ const a = q < 0 ? 0 : TL[q].e[TL[q].e.length - 1] + 0.05, b = q + 1 < TL.length ? TL[q + 1].a[0] - 0.05 : D; if (b - a > 1.4) scan(a, b, q, 0); } return out.sort((x, y) => x.t - y.t); }
 async function alignSong(st, lvl){ const de = guessLang() === 'german'; const LW = lines.map(l => alWords(l.text, de)); const IX = []; LW.forEach((w, i) => { if (w.some(x => x.t && !x.o)) IX.push(i); }); const W = IX.map(i => LW[i].filter(x => x.t && !x.o).map(x => x.t)); if (!W.length) throw new Error('Kein singbarer Text');
-  await alDownload(st); rawKeys().then(ks => ks.forEach(k => { if (typeof k === 'string' && k.indexOf('al:q4:') === 0) rawDel(k); })).catch(() => {}); alRun = lvl; alLvl(lvl + 1); st('Höre genau hin … 0 %'); const pcm = await getPCM(); let gpu = await alGpu(lvl), A = null, R, C; const p1 = f => st('Höre genau hin … ' + Math.round(f * 100) + ' % · HOOK offen lassen');
-  if (gpu){ try { A = await alEmit(pcm, p1, true); R = alPath(A, W); C = alConf(A, R); if (mean(C) < -5.5) throw new Error('GPU-Ergebnis unplausibel'); } catch (e) { logErr('GPU', String(e && e.message || e)); gpu = false; A = null; } }
+  await alDownload(st); rawKeys().then(ks => ks.forEach(k => { if (typeof k === 'string' && k.indexOf('al:q4:') === 0) rawDel(k); })).catch(() => {}); alRun = lvl; alLvl(lvl + 1); st('Höre genau hin … 0 %'); const pcm = await getPCM(); let gpu = await alGpu(lvl); alMark(gpu ? 'Grafikchip' : 'Prozessor'); let A = null, R, C; const p1 = (f, s) => st('Höre genau hin … ' + Math.round(f * 100) + ' %' + (s ? ' · noch ca. ' + fmtRest(s) : '') + ' · HOOK offen lassen');
+  if (gpu){ try { A = await alEmit(pcm, p1, true); R = alPath(A, W); C = alConf(A, R); if (mean(C) < -5.5) throw new Error('GPU-Ergebnis unplausibel'); } catch (e) { logErr('Warnung', 'GPU: ' + String(e && e.message || e)); gpu = false; A = null; alEnd(); } }
   if (!A){ A = await alEmit(pcm, p1, false); R = alPath(A, W); C = alConf(A, R); } const c1 = mean(C);
   /* Zweiter und dritter Blick: Stereomitte und – mit Grafikchip – der herausgetrennte Gesang */
   let B = null, V = null, vox = null; if (c1 < -1){ if (gpu){ try { const v = await alVocal((k, f) => st((k ? 'Trenne den Gesang … ' : 'Einmaliger Download (30 MB) … ') + Math.round(f * 100) + ' %'), gpu); vox = v; V = await alEmit(v, f => st('Höre nur den Gesang … ' + Math.round(f * 100) + ' %'), gpu); if (!(mean(alConf(V, alPath(V, W))) > Math.max(-7, c1 - 1.5))) V = null; } catch (e) { V = null; logErr('Trenner', String(e && e.message || e)); } }
@@ -974,9 +983,9 @@ const ori = () => S.fmt === 'youtube' ? 'l' : 'p';
 /* Sicherer Bereich: Instagram verdeckt oben ~270 px, unten ~670 px, rechts ~130 px */
 let SAFE = { cx: 540, cy: 800, w: 830, h: 640 };
 /* Vorschau rechnet kleiner als der Export – auf dem Display ist kein Unterschied zu sehen. Wird es eng, geht sie automatisch eine Stufe runter */
-let Q = 1, qLv = 0; const QL = [0.667, 0.5, 0.4];
+let Q = 1, qLv = 0; const QL = [0.5, 0.42, 0.34];
 function setQ(q){ const w = Math.round(W * q / 2) * 2, h = Math.round(H * q / 2) * 2; if (q === Q && cv.width === w && cv.height === h) return; Q = q; cv.width = w; cv.height = h; dirty = true; }
-const pvQ = () => setQ(QL[qLv]);
+const pvQ = () => setQ(audio.paused ? 0.667 : QL[qLv]); /* Pause: scharf, Wiedergabe: leicht */
 function applyFmt(){ const l = ori() === 'l'; W = l ? 1920 : 1080; H = l ? 1080 : 1920; bmClear(); if (!exporting && !offExp) pvQ(); SAFE = l ? { cx: 960, cy: 540, w: 1400, h: 640 } : { cx: 540, cy: 800, w: 830, h: 640 }; cv.classList.toggle('land', l); shKey = ''; chLayCache.clear(); dirty = true; }
 
 /* ---------- Hilfen fürs Zeichnen ---------- */
@@ -998,7 +1007,7 @@ function wrapWords(words, fk, size, maxW){ ctx.font = fnt(fk, size); const sp = 
   if (cur.length) rows.push({ idx: cur, w: w }); return { rows: rows, sp: sp }; }
 let noiseTex = null;
 function noiseFrames(){ if (noiseTex) return noiseTex; noiseTex = []; for (let f = 0; f < 3; f++){ const c = mkC(360, 640), x = c.getContext('2d'); const id = x.createImageData(360, 640); for (let i = 0; i < id.data.length; i += 4){ const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } x.putImageData(id, 0, 0); noiseTex.push(c); } return noiseTex; }
-function grain(t, a){ if (qLv > 0 && !offExp && !exporting) return; const N = noiseFrames(); ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'overlay'; ctx.imageSmoothingEnabled = true; ctx.drawImage(N[Math.floor(t * 24) % 3], 0, 0, W, H); ctx.restore(); }
+function grain(t, a){ if (!offExp && !exporting) return; const N = noiseFrames(); ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'overlay'; ctx.imageSmoothingEnabled = true; ctx.drawImage(N[Math.floor(t * 24) % 3], 0, 0, W, H); ctx.restore(); }
 /* Abdunkeln, Textschatten und Vignette sind je Look gleich: einmal rechnen, dann nur noch auflegen */
 const shdC = {}; function shade(base, a, v){ const k = [W, base.toFixed(3), a, v].join('|'); let c = shdC[k]; if (!c){ const ks = Object.keys(shdC); if (ks.length > 5) delete shdC[ks[0]]; c = shdC[k] = mkC(W / 4, H / 4); const x = c.getContext('2d'); x.scale(0.25, 0.25); x.fillStyle = 'rgba(0,0,0,' + base + ')'; x.fillRect(0, 0, W, H);
     if (a){ const g = x.createRadialGradient(SAFE.cx, SAFE.cy, 40, SAFE.cx, SAFE.cy, 760); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
@@ -1047,10 +1056,10 @@ function syncDecks(t, playing){ const s = shotAt(t), n = shots()[s.i + 1]; const
   if (isV(s)) cur = deckSet(s, t, keep); if (isV(n)) deckSet(n, n.a, keep);
   DK.forEach(d => { if (d !== cur){ if (!d.el.paused) d.el.pause(); return; } const w = Math.max(0, s.off + (t - s.a)); if (playing){ if (d.el.paused && d.ok) d.el.play().catch(() => {}); if (d.ok && !d.el.seeking && Math.abs(d.el.currentTime - w) > 0.3) d.el.currentTime = w + 0.05; } else { if (!d.el.paused) d.el.pause(); if (d.ok && !d.el.seeking && Math.abs(d.el.currentTime - w) > 0.06) d.el.currentTime = w; } }); }
 function resetDecks(){ DK.forEach(d => { d.s = null; d.k = null; d.ok = false; try { d.el.pause(); d.el.removeAttribute('src'); d.el.load(); } catch (e) {} }); }
-let BunnyLib = null, tileMode = false;
+const BUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs'; let BunnyLib = null, tileMode = false;
 async function exFrame(t){ const s = shotAt(t); if (!s.k || !MED[s.k] || !MED[s.k].vid){ EX.i = s.i; EX.c = null; return; } const m = MED[s.k], w = Math.max(0, s.off + (t - s.a));
   if (!EX.bad[s.k]){ try {
-    if (EX.i !== s.i){ await exClose(); EX.i = s.i; if (!BunnyLib) BunnyLib = await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs');
+    if (EX.i !== s.i){ await exClose(); EX.i = s.i; if (!BunnyLib) BunnyLib = await import(BUNNY);
       let R = EX.inp[s.k]; if (!R){ const inp = new BunnyLib.Input({ source: new BunnyLib.BlobSource(m.blob), formats: BunnyLib.ALL_FORMATS }); const tr = await inp.getPrimaryVideoTrack(); if (!tr || !(await tr.canDecode())) throw new Error('Clip nicht dekodierbar'); R = EX.inp[s.k] = { sink: new BunnyLib.CanvasSink(tr, Object.assign({ poolSize: 3 }, Math.min(tr.displayWidth, tr.displayHeight) > 1500 ? (tr.displayWidth > tr.displayHeight ? { width: 2560 } : { width: 1440 }) : {})) }; }
       EX.it = R.sink.canvases(Math.max(0, w)); const f = await EX.it.next(); EX.cur = f.done ? null : f.value; const g = EX.cur ? await EX.it.next() : { done: true }; EX.nx = g.done ? null : g.value; if (!EX.cur) throw new Error('Clip leer'); }
     while (EX.nx && EX.nx.timestamp <= w + 0.002){ EX.cur = EX.nx; const g = await EX.it.next(); EX.nx = g.done ? null : g.value; } EX.c = EX.cur.canvas; return;
@@ -1110,7 +1119,7 @@ function textShade(a){ const g = ctx.createRadialGradient(SAFE.cx, SAFE.cy, 40, 
 /* Ohne Clips: Bühnenlicht. Große weiche Farbflächen plus schwebende Lichtpunkte, die mit Takt und Lautstärke aufleuchten */
 const litC = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), m = Math.max(...v, 1); return '#' + v.map(x => Math.round(Math.min(255, x * 235 / m)).toString(16).padStart(2, '0')).join(''); };
 const bokC = {}; function bokeh(col){ let c = bokC[col]; if (!c){ c = bokC[col] = mkC(128, 128); const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 63); g.addColorStop(0, rgba(col, 0.55)); g.addColorStop(0.78, rgba(col, 0.62)); g.addColorStop(0.9, rgba(col, 0.9)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } return c; }
-function glowBg(c, t, base){ const m = moodK(), pu = punchAt(t), en = clamp(eAt(t) * 1.25), w = Math.round(W / 8), h = Math.round(H / 8), cn = cached('glow', () => mkC(w, h)); if (cn.width !== w || cn.height !== h){ cn.width = w; cn.height = h; } const x = cn.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.fillStyle = base; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'screen';
+function glowBg(c, t, base){ const m = moodK(), pu = punchAt(t), en = clamp(eAt(t) * 1.25), w = Math.round(W / 16), h = Math.round(H / 16), cn = cached('glow', () => mkC(w, h)); if (cn.width !== w || cn.height !== h){ cn.width = w; cn.height = h; } const x = cn.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.fillStyle = base; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'screen';
   c = c.map(litC); const C = [c[0], mix(c[0], '#FFFFFF', 0.3), mix(c[0], '#FF7A59', 0.6), c[c.length - 1], mix(c[c.length > 1 ? 1 : 0], '#B78CFF', 0.45)], R = Math.max(w, h) * 0.5, br = 0.6 + 0.4 * en + 0.25 * pu;
   C.forEach((col, i) => { const px = w / 2 + Math.sin(t * (0.19 + i * 0.045) * m + i * 2.1) * w * 0.52, py = h / 2 + Math.cos(t * (0.14 + i * 0.037) * m + i * 1.7) * h * 0.44, q = R * (0.75 + 0.35 * rnd(i, 5) + pu * 0.1), g = x.createRadialGradient(px, py, 0, px, py, q), a = clamp(br * (i === 2 ? 0.5 : i === 1 ? 0.55 : 0.95)); g.addColorStop(0, rgba(col, a)); g.addColorStop(0.5, rgba(col, a * 0.38)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(cn, 0, 0, W, H); ctx.save(); ctx.globalCompositeOperation = 'screen'; const k = Math.min(W, H) / 1080;
@@ -1203,6 +1212,7 @@ let lastAnon = 0;
 async function aiImage(g, pid){ const l = ori() === 'l'; const pr = ((P.reg && P.reg.image && P.reg.image[g]) || ((P.reg && P.reg.scenes[g]) || ['night city lights'])[0]) + ', cinematic film still, 35mm, natural light, shallow depth of field, no text, no watermark'; const q = '?model=zimage&width=' + (l ? 1344 : 768) + '&height=' + (l ? 768 : 1344) + '&seed=' + Math.floor(Math.random() * 1e6) + '&nologo=true'; let url;
   if (G.pollKey) url = 'https://gen.pollinations.ai/image/' + encodeURIComponent(pr) + q + '&key=' + encodeURIComponent(G.pollKey.trim()); else { const w = lastAnon + 46000 - Date.now(); if (w > 0) await sleep(w); if (ld.stop || pid !== PID) return false; lastAnon = Date.now(); url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(pr) + q; }
   const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 90000); try { const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' }); if (!r.ok) throw new Error('KI-Bild ' + r.status + (r.status === 401 || r.status === 403 ? ' (Key prüfen)' : r.status === 402 ? ' (Guthaben leer)' : '')); const b = await r.blob(); if (!/^image\//.test(b.type)) throw new Error('KI-Bild: keine Bilddatei'); if (pid !== PID) return false; return await putMed({ k: newK(g, 'ai'), o: ori(), g: g, kind: 'ai' }, b, pid); } finally { clearTimeout(to); } }
+const aiOK = () => !(G.pollOut && G.pollOut.k === (G.pollKey || '') && Date.now() - G.pollOut.t < 864e5);
 const ld = { on: false, n: 0, tot: 0, msg: '', stop: false, err: '' };
 function hookGroups(){ const r = getRange(); const x = []; getTimeline().forEach(a => { if (a.start >= r[0] - 0.1 && a.start < r[1]){ const g = groupOf(a.sec); if (x.indexOf(g) < 0) x.push(g); } }); return x; }
 const seen = {};
@@ -1223,9 +1233,9 @@ const niceNet = m => /failed to fetch|load failed|networkerror|network error|int
 async function loadScenes(only){ // fehlende Szenen ergänzen – zuerst für den Hook
   if (ld.on || !lines.length || !duration) return; const pid = PID; ld.on = true; ld.stop = false; ld.err = ''; const o = ori(); onMedia();
   try { const R = P.reg && P.reg.key === regKey() ? P.reg : await regie(); if (!R || pid !== PID) return; const hg = hookGroups(); let gs = groups().slice().sort((a, b) => (hg.indexOf(b.id) >= 0) - (hg.indexOf(a.id) >= 0) || (b.cat === 'chorus') - (a.cat === 'chorus')); if (only) gs = gs.filter(g => g.id === only); else gs = gs.slice(0, Math.max(6, hg.length));
-    const jobs = []; gs.forEach(g => { const have = P.med.filter(m => m.g === g.id && m.o === o); if (P.med.some(m => m.g === g.id && m.kind === 'own')) return; const nc = have.filter(m => m.kind === 'clip').length, ni = have.filter(m => m.kind === 'ai').length; if (clipKey()){ const want = g.cat === 'chorus' ? 4 : 3; for (let i = nc; i < want; i++) jobs.push({ g: g.id, i: i }); if (S.ai && G.pollKey && !ni) jobs.push({ g: g.id, ai: 1 }); } else if (S.ai){ for (let i = ni; i < (G.pollKey ? 3 : 1); i++) jobs.push({ g: g.id, ai: 1 }); } });
+    const jobs = []; gs.forEach(g => { const have = P.med.filter(m => m.g === g.id && m.o === o); if (P.med.some(m => m.g === g.id && m.kind === 'own')) return; const nc = have.filter(m => m.kind === 'clip').length, ni = have.filter(m => m.kind === 'ai').length; if (clipKey()){ const want = g.cat === 'chorus' ? 4 : 3; for (let i = nc; i < want; i++) jobs.push({ g: g.id, i: i }); if (S.ai && G.pollKey && aiOK() && !ni) jobs.push({ g: g.id, ai: 1 }); } else if (S.ai && aiOK()){ for (let i = ni; i < (G.pollKey ? 3 : 1); i++) jobs.push({ g: g.id, ai: 1 }); } });
     if (clipKey()){ const gi = []; jobs.forEach(j => { if (!j.ai && gi.indexOf(j.g) < 0) gi.push(j.g); }); try { await pickClips(gi, pid); } catch (e) { const m = String(e && e.message || e); if (/Pixabay|Pexels/.test(m)) throw e; logErr('Warnung', 'Clip-Auswahl: ' + m); } ld.msg = ''; }
-    ld.n = 0; ld.tot = jobs.length; onMedia(); let p = 0; const work = async () => { while (p < jobs.length && !ld.stop && pid === PID){ const j = jobs[p++]; try { if (j.ai) await aiImage(j.g, pid); else await oneClip(j.g, j.i, pid); } catch (e) { const m = String(e && e.message || e); if (!/abort/i.test(m)){ ld.err = niceNet(m); logErr('Warnung', 'Szenen: ' + m); if (/ungültig|Limit|Key prüfen|Guthaben/.test(m)){ if (j.ai) jobs.forEach((x, q) => { if (x.ai && q >= p) x.skip = 1; }); else ld.stop = true; } } } ld.n++; onMedia(); while (p < jobs.length && jobs[p].skip){ p++; ld.n++; } } };
+    if (!clipKey() && S.ai && !aiOK() && !jobs.length) ld.err = 'KI-Bilder: Guthaben leer. Mit einem kostenlosen Pixabay-Key kommen echte Filmclips'; ld.n = 0; ld.tot = jobs.length; onMedia(); let p = 0; const work = async () => { while (p < jobs.length && !ld.stop && pid === PID){ const j = jobs[p++]; try { if (j.ai) await aiImage(j.g, pid); else await oneClip(j.g, j.i, pid); } catch (e) { const m = String(e && e.message || e); if (!/abort/i.test(m)){ ld.err = niceNet(m); logErr('Warnung', 'Szenen: ' + m); if (/ungültig|Limit|Key prüfen|Guthaben/.test(m)){ if (j.ai && /Guthaben|Key prüfen/.test(m)){ G.pollOut = { k: G.pollKey || '', t: Date.now() }; saveG(); } if (j.ai) jobs.forEach((x, q) => { if (x.ai && q >= p) x.skip = 1; }); else ld.stop = true; } } } ld.n++; onMedia(); while (p < jobs.length && jobs[p].skip){ p++; ld.n++; } } };
     await Promise.all(clipKey() ? [work(), work()] : [work()]);
   } catch (e) { const m = String(e && e.message || e); ld.err = niceNet(m); logErr('Warnung', 'Szenen: ' + m); } finally { ld.on = false; onMedia(); } }
 
@@ -1258,9 +1268,27 @@ async function runOffline(jobs){
   if (!MuxLib) MuxLib = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm');
   audio.pause(); offCancel = false; EX.inp = {}; EX.bad = {}; await exClose(); offExp = true; exporting = true; exShow(); try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   const out = []; try { const dec = await getPCM48(); for (let ji = 0; ji < jobs.length; ji++){ if (offCancel) break; await exClose(); const r = await renderJob(jobs[ji], dec, (m, f) => exUI((jobs.length > 1 ? 'Variante ' + (ji + 1) + ' von ' + jobs.length + ' · ' : '') + m, f)); if (r) out.push(r); } }
-  finally { await exClose(); EX.inp = {}; offExp = false; exporting = false; exportRange = null; CLIP = null; DK.forEach(d => { d.s = null; d.k = null; d.ok = false; }); exHide(); }
+  finally { await exClose(); EX.inp = {}; pcm48 = null; offExp = false; exporting = false; exportRange = null; CLIP = null; DK.forEach(d => { d.s = null; d.k = null; d.ok = false; }); exHide(); }
   if (offCancel){ toast('Abgebrochen'); return null; } return out;
 }
+/* Safari (iOS 26) liefert statt der reinen AAC-Kennung einen ganzen ES-Deskriptor. Ungeprüft übernommen ist das Video stumm. */
+function aacConf(x){ const std = new Uint8Array([0x11, 0x90]); if (!x || !x.byteLength) return std; const u = new Uint8Array(x instanceof ArrayBuffer ? x : x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength)); if (u[0] !== 3) return u.length <= 8 ? u : std;
+  for (let i = 1; i < u.length - 2; i++){ if (u[i] !== 5) continue; let k = i + 1, n = 0; for (let c = 0; c < 4; c++){ const b = u[k++]; n = n << 7 | (b & 127); if (!(b & 128)) break; } if (n >= 2 && n <= 8 && k + n <= u.length && u[k] >> 3 === 2) return u.slice(k, k + n); } return std; }
+async function encNative(blk, n){ const p = []; let asc = null, err = null; const ae = new AudioEncoder({ output: (c, m) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); if (!asc && m && m.decoderConfig) asc = aacConf(m.decoderConfig.description); p.push({ d: d, t: c.timestamp, l: c.duration || 21333 }); }, error: e => { err = e; } });
+  const cfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 }; try { const x = await AudioEncoder.isConfigSupported(Object.assign({ aac: { format: 'aac' } }, cfg)); if (x.supported) cfg.aac = { format: 'aac' }; } catch (e) {} ae.configure(cfg);
+  for (let o = 0; o < n; o += 1024){ const m = Math.min(1024, n - o), ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(o / 48000 * 1e6), data: blk(o, m) }); ae.encode(ad); ad.close(); while (ae.encodeQueueSize > 64 && !err) await sleep(2); if (err) throw err; }
+  await ae.flush(); try { ae.close(); } catch (e) {} if (err) throw err; if (!p.length) throw new Error('Kein Ton vom Audio-Encoder'); return { p: p, asc: asc || aacConf(null) }; }
+/* Ersatz ohne Safari: eigener AAC-Encoder (libavcodec als WebAssembly) */
+let softOn = false; async function encSoft(blk, n){ if (!BunnyLib) BunnyLib = await import(BUNNY); const M = BunnyLib; if (!softOn){ const q = await fetch('https://cdn.jsdelivr.net/npm/@mediabunny/aac-encoder@1.66.8/dist/bundles/mediabunny-aac-encoder.min.mjs'); if (!q.ok) throw new Error('Ersatz-Encoder nicht erreichbar'); const u = URL.createObjectURL(new Blob([(await q.text()).replace(/(from\s*)["']mediabunny["']/g, '$1"' + BUNNY + '"')], { type: 'text/javascript' })); (await import(u)).registerAacEncoder(); softOn = true; }
+  const o = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() }), src = new M.AudioSampleSource({ codec: 'aac', bitrate: 192000 }); o.addAudioTrack(src); await o.start(); for (let i = 0; i < n; i += 4800){ const m = Math.min(4800, n - i), q = new M.AudioSample({ data: blk(i, m), format: 'f32-planar', numberOfChannels: 2, sampleRate: 48000, timestamp: i / 48000 }); await src.add(q); q.close(); } await o.finalize();
+  const inp = new M.Input({ source: new M.BufferSource(o.target.buffer), formats: M.ALL_FORMATS }), tr = await inp.getPrimaryAudioTrack(), cf = await tr.getDecoderConfig(), p = []; for await (const k of new M.EncodedPacketSink(tr).packets()) if (k.timestamp > -0.001) p.push({ d: k.data, t: Math.max(0, Math.round(k.timestamp * 1e6)), l: Math.round(k.duration * 1e6) }); if (!p.length) throw new Error('kein Ton'); return { p: p, asc: aacConf(cf.description) }; }
+async function songOK(A, rms0, blk, len){ const mx = new MuxLib.Muxer({ target: new MuxLib.ArrayBufferTarget(), audio: { codec: 'aac', numberOfChannels: 2, sampleRate: 48000 }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' }); A.p.forEach((q, i) => mx.addAudioChunkRaw(q.d, 'key', q.t, q.l, i ? undefined : { decoderConfig: { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, description: A.asc } })); mx.finalize();
+  let d; try { d = await decodeOff(mx.target.buffer, 48000); } catch (e) { return 'nicht lesbar'; } const c = d.getChannelData(0); let q = 0, n = 0; for (let i = 0; i < c.length; i += 7){ q += c[i] * c[i]; n++; } if (rms0 > 0.003 && Math.sqrt(q / Math.max(1, n)) < rms0 * 0.3) return 'stumm';
+  /* Vorlauf des Encoders messen und wegschneiden, damit Ton und Schnitt zusammenbleiben */
+  if (blk && !A.cut && len > 60000){ const o = Math.min(len >> 1, 480000), y = blk(o, 4096); let b = 0, bv = -1; for (let L = 0; L < 4096; L += 4){ let v = 0; for (let i = 0; i < 4096; i += 3) v += y[i] * (c[o + L + i] || 0); if (v > bv){ bv = v; b = L; } } const k = Math.round(b / 1024); A.lag = b; if (k > 0 && k < 5 && A.p.length > 20){ A.p.splice(0, k); A.cut = k; } } return ''; }
+async function encodeSong(dec, s0, s1, fin, fout){ if (dec.sampleRate !== 48000) throw new Error('Audio-Rate ' + dec.sampleRate); const c0 = dec.getChannelData(0), c1 = dec.numberOfChannels > 1 ? dec.getChannelData(1) : c0, N = s1 - s0, R = 288;
+  const blk = (o, n) => { const b = new Float32Array(n * 2); for (let i = 0; i < n; i++){ const x = o + i; let g = 1; if (fin && x < R) g = x / R; if (fout && N - x < R) g *= (N - x) / R; b[i] = c0[s0 + x] * g; b[n + i] = c1[s0 + x] * g; } return b; }; let q = 0, n = 0; for (let i = s0; i < s1; i += 7){ q += c0[i] * c0[i]; n++; } const rms = Math.sqrt(q / Math.max(1, n));
+  let why = ''; for (const f of [encNative, encSoft]){ try { const A = await f(blk, N); why = await songOK(A, rms, blk, N); if (!why) return A; logErr('Warnung', 'Ton ' + (f === encNative ? 'Safari' : 'Ersatz') + ': ' + why); } catch (e) { why = String(e && e.message || e); logErr('Warnung', 'Ton ' + (f === encNative ? 'Safari' : 'Ersatz') + ': ' + why); } } throw new Error('Tonspur: ' + why); }
 async function renderJob(j, dec, prog){
   const fps = 30; setRange(j);
   const Wv = W, Hv = H;
@@ -1268,27 +1296,15 @@ async function renderJob(j, dec, prog){
   const muxer = new MuxLib.Muxer({ target: new MuxLib.ArrayBufferTarget(), video: { codec: 'avc', width: Wv, height: Hv, frameRate: fps }, audio: { codec: 'aac', numberOfChannels: 2, sampleRate: 48000 }, fastStart: false, firstTimestampBehavior: 'offset' });
   let encErr = null; const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
   ve.configure({ codec: codec, width: Wv, height: Hv, bitrate: 12e6, framerate: fps, latencyMode: 'quality', avc: { format: 'avc' } });
-  let aBytes = 0, aFirst = true; const ASC = new Uint8Array([0x11, 0x90]);
-  const ae = new AudioEncoder({ output: (c, m) => { aBytes += c.byteLength; if (aFirst){ aFirst = false; const dc = (m && m.decoderConfig) || {}; const desc = dc.description && dc.description.byteLength ? dc.description : ASC; m = { decoderConfig: { codec: 'mp4a.40.2', sampleRate: dc.sampleRate || 48000, numberOfChannels: dc.numberOfChannels || 2, description: desc } }; } muxer.addAudioChunk(c, m); }, error: e => { encErr = e; } });
-  const acfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 }; try { const sp = await AudioEncoder.isConfigSupported(Object.assign({ aac: { format: 'aac' } }, acfg)); if (sp.supported) acfg.aac = { format: 'aac' }; } catch (e) {}
-  ae.configure(acfg);
-  const sr = dec.sampleRate, ch0 = dec.getChannelData(0), ch1 = dec.numberOfChannels > 1 ? dec.getChannelData(1) : ch0;
-  const s0 = Math.floor(j.a * sr), s1 = Math.min(dec.length, Math.floor(j.b * sr)), N = s1 - s0, fin = j.a > 0.05, fout = j.b < duration - 0.05, BL = 1024;
-  if (sr !== 48000) throw new Error('Audio-Rate ' + sr);
-  for (let o = 0; o < N; o += BL){ const n = Math.min(BL, N - o); const buf = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++){ const ti = (o + i) / sr; let g = 1; if (fin) g *= Math.min(1, ti / 0.006); if (fout) g *= Math.min(1, ((N - o - i) / sr) / 0.006); buf[i] = ch0[s0 + o + i] * g; buf[n + i] = ch1[s0 + o + i] * g; }
-    const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o / sr * 1e6), data: buf }); ae.encode(ad); ad.close(); if (ae.encodeQueueSize > 64) await sleep(2); }
-  await ae.flush(); if (!aBytes) throw new Error('Kein Ton vom Audio-Encoder');
+  const s0 = Math.floor(j.a * 48000), s1 = Math.min(dec.length, Math.floor(j.b * 48000)); prog('Bereite den Ton vor …', 0); const AU = await encodeSong(dec, s0, s1, j.a > 0.05, j.b < duration - 0.05);
+  AU.p.forEach((q, i) => muxer.addAudioChunkRaw(q.d, 'key', q.t, q.l, i ? undefined : { decoderConfig: { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, description: AU.asc } })); AU.p = null;
   const nF = Math.round((j.b - j.a) * fps); const t0 = performance.now();
   for (let f = 0; f < nF; f++){ if (offCancel || encErr) break; const t = j.a + f / fps; await exFrame(t); draw(t);
     const frame = new VideoFrame(cv, { timestamp: Math.round(f / fps * 1e6), duration: Math.round(1e6 / fps) }); ve.encode(frame, { keyFrame: f % (fps * 2) === 0 }); frame.close();
     while (ve.encodeQueueSize > 3) await sleep(4);
     if (f % 6 === 0){ const el = (performance.now() - t0) / 1000, fr = (f + 1) / nF, rest = el / fr - el; prog(fmt(t - j.a) + ' / ' + fmt(j.b - j.a) + (f > 30 ? ' · noch ca. ' + fmtRest(rest) : '') + '\nDisplay an lassen · App nicht verlassen', fr); await sleep(0); } }
-  await ve.flush(); try { ve.close(); ae.close(); } catch (e) {} if (encErr) throw encErr; if (offCancel) return null;
+  await ve.flush(); try { ve.close(); } catch (e) {} if (encErr) throw encErr; if (offCancel) return null;
   muxer.finalize(); const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
-  if (!offVerified){ prog('Prüfe Ton …', 1); let rms = -1; try { const chk = await decodeOff(await blob.arrayBuffer(), 8000); const d0 = chk.getChannelData(0); let acc = 0, cnt = 0; for (let i = 0; i < d0.length; i += 7){ acc += d0[i] * d0[i]; cnt++; } rms = Math.sqrt(acc / Math.max(1, cnt)); } catch (e) { rms = -1; }
-    let srcR = 0; { let acc = 0, cnt = 0; for (let i = s0; i < s1; i += 97){ acc += ch0[i] * ch0[i]; cnt++; } srcR = Math.sqrt(acc / Math.max(1, cnt)); }
-    if (srcR > 0.003 && rms < srcR * 0.1){ offBad = true; throw new Error('Tonspur leer'); } offVerified = true; }
   return { blob: blob, job: j, name: baseName() + (j.tag ? '-' + j.tag : '') + '.mp4' };
 }
 /* Spotify Canvas: 9:16, 3–8 s, stumm, eine ruhige Szene ohne Text, Ende blendet nahtlos in den Anfang */
@@ -1538,7 +1554,7 @@ async function wzCreate(){
   if (!audioReady){ const id = PID; clearTimeout(saveT); for (const k of await projKeys(id)) await rawDel(pre(id) + k); PROJS = PROJS.filter(q => q.id !== id); await saveProjs(); PID = null; resetProject(); showView('lib'); renderLib(); WZ.blob = null; WZ.busy = false; $('wzDrop').classList.remove('ok'); $('wzDropT').textContent = 'Andere Datei wählen'; $('wzDropS').textContent = 'Diese Datei ließ sich nicht lesen. MP3, M4A oder WAV'; wzGo(1); toast('Song konnte nicht gelesen werden'); return; }
   try { await buildAna(); wzStep('wsA', 'ok', (P.beat && P.beat.bpm ? '~' + P.beat.bpm + ' BPM · ' : '') + fmt(duration)); } catch (e) { wzStep('wsA', 'warn', 'Analyse übersprungen'); }
   wzStep('wsT', 'run', 'KI hört mit …'); const st = m => { $('wsTs').textContent = m; };
-  let res = null; try { if (WZ.noLyr || !lines.length){ await aiLyrics(st); } res = await aiTime(st); } catch (e) { st(timeErr(e)); }
+  if (!duration){ try { const p = await getPCM(); if (!duration) duration = p.length / 16000; } catch (e) {} } let res = null; try { if (WZ.noLyr || !lines.length){ await aiLyrics(st); } res = await aiTime(st); } catch (e) { st(timeErr(e)); }
   if (res){ wzStep('wsT', res.unsure ? 'warn' : 'ok', res.unsure ? res.unsure + (res.unsure === 1 ? ' Zeile' : ' Zeilen') + ' kurz prüfen' : 'Alle ' + res.n + ' Wörter sitzen ✓'); } else wzStep('wsT', 'warn', $('wsTs').textContent + ' – du kannst im Editor selbst tippen');
   wzStep('wsL', 'run', G.groqKey ? 'KI liest die Lyrics …' : 'wähle …'); await regie(); S.auto = true; applyAuto(true); wzStep('wsL', 'ok', STY[S.style].n + ' · ' + palOf().n); await flushSave();
   if (WZ.own.length){ try { wzStep('wsS', 'run', 'füge deine Aufnahmen ein …'); await spreadOwn(WZ.own); } catch (e) { logErr('Eigene Medien', String(e && e.message || e)); } WZ.own = []; }
@@ -1560,7 +1576,7 @@ function ambDraw(){ const c = cached('amb', () => mkC(6, 10)), x = c.getContext(
 function loop(now){ requestAnimationFrame(loop); if (offExp || view !== 'ed') return; if (exporting){ const t = audio.currentTime; syncDecks(t, true); draw(t); if (rtRec){ const f = clamp((t - rtRec.a) / (rtRec.b - rtRec.a)); exUI(fmt(t - rtRec.a) + ' / ' + fmt(rtRec.b - rtRec.a) + '\nEchtzeit-Aufnahme · Display an lassen', f); if (t >= rtRec.b - 0.02 || audio.ended) rtRec.stop(false); } return; }
   const playing = !audio.paused, t = playT();
   if (playing || dirty || t !== lastT){ if (loopR && playing && t >= loopR[1] - 0.03){ audio.currentTime = loopR[0]; CK.r = null; return; }
-    if (playing){ const dt = now - PF.l; PF.l = now; if (dt < 200){ PF.e += (dt - PF.e) * 0.05; PF.n++; if (PF.n > 90 && PF.e > 24 && qLv < QL.length - 1){ qLv++; PF.n = 0; PF.e = 16; pvQ(); } } PF.i++; } else PF.n = 0;
+    if (playing){ const dt = now - PF.l; PF.l = now; if (dt < 200){ PF.e += (dt - PF.e) * 0.05; PF.n++; if (PF.n > 90 && PF.e > 24){ if (qLv < QL.length - 1){ qLv++; PF.n = 0; PF.e = 16; pvQ(); } else if (PF.e > 40 && !PF.w){ PF.w = 1; logErr('Warnung', 'Vorschau langsam: ' + S.style + ' ' + Math.round(PF.e) + ' ms'); } } } PF.i++; } else PF.n = 0;
     const cut = loop.sh !== shotAt(t).i; if (!playing || cut || dirtyNow || PF.i % 2 === 0 || txtLive(t)){ dirtyNow = false; syncDecks(t, playing); draw(t); }
     if (cut || !playing){ loop.sh = shotAt(t).i; ambDraw(); } dirty = playing; lastT = t;
     const tx = fmt(t) + ' / ' + fmt(duration); if (tx !== loop.tx){ loop.tx = tx; $('tm').textContent = tx; } if (!playing || PF.i % 6 === 0) drawWave(); if (curDr === 'timing' && (!playing || PF.i % 2 === 0)){ drawTL(); chkTick(); } }
@@ -1580,7 +1596,7 @@ function bind(){
   $('btnBack').addEventListener('click', closeEditor);
   $('btnMore').addEventListener('click', moreMenu);
   $('btnPlay').addEventListener('click', togglePlay); cv.addEventListener('click', () => { if (!exporting) togglePlay(); });
-  audio.addEventListener('play', setPlayIcon); audio.addEventListener('pause', setPlayIcon); audio.addEventListener('ended', setPlayIcon);
+  audio.addEventListener('play', setPlayIcon); audio.addEventListener('pause', setPlayIcon); ['play', 'pause'].forEach(k => audio.addEventListener(k, () => { if (!offExp && !exporting && view === 'ed') pvQ(); })); audio.addEventListener('ended', setPlayIcon);
   $('tools').addEventListener('click', e => { const b = e.target.closest('.tl'); if (b) openDr(b.dataset.tool); });
   const wv = $('wave'); const scrub = e => { if (!duration) return; const r = wv.getBoundingClientRect(); const p = clamp(((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width); audio.currentTime = p * duration; dirty = true; };
   wv.addEventListener('touchstart', e => { scrub(e); e.preventDefault(); }, { passive: false }); wv.addEventListener('touchmove', e => { scrub(e); e.preventDefault(); }, { passive: false }); wv.addEventListener('mousedown', scrub);
@@ -1661,7 +1677,10 @@ function makeIcon(){ try { const c = mkC(180, 180), x = c.getContext('2d'); cons
 /* ================= Start ================= */
 /* iOS 26 (Home-Bildschirm): Ansicht endet sonst um die Statusleiste zu früh */
 function fixGap(){ const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches; const g = sa && innerHeight > innerWidth ? screen.height - $('probe').getBoundingClientRect().height : 0; document.documentElement.style.setProperty('--gap', (g > 1 && g < 90 ? Math.round(g) : 0) + 'px'); }
-async function init(){ fixGap(); [300, 1200].forEach(t => setTimeout(fixGap, t)); addEventListener('resize', fixGap); addEventListener('pageshow', fixGap);
+/* Merkt sich, wobei die App länger als 2,5 s stillstand */
+function hangWatch(){ let l = performance.now(), n = 0; document.addEventListener('visibilitychange', () => { l = performance.now(); }); setInterval(() => { const t = performance.now(), d = t - l; l = t; if (d < 2500 || document.hidden || t - n < 30000) return; n = t; logErr('Warnung', 'Hänger ' + Math.round(d / 1000) + ' s bei: ' + (exporting ? 'Export' : aiTiming ? 'Timing' : ld.on ? 'Szenen laden' : curDr || view)); }, 500);
+  let c = null; try { c = localStorage.getItem('hookAlOn'); } catch (e) {} if (c){ alMark(0); logErr('Warnung', 'App beim Timing abgestürzt (' + c + ')'); setTimeout(() => toast('Das Timing hat die App beendet. Der nächste Versuch läuft sparsamer'), 1200); } }
+async function init(){ hangWatch(); fixGap(); [300, 1200].forEach(t => setTimeout(fixGap, t)); addEventListener('resize', fixGap); addEventListener('pageshow', fixGap);
   bind(); await loadGlobal(); renderLib(); requestAnimationFrame(loop);
   const fl = Object.keys(FONTS).map(k => document.fonts ? document.fonts.load(fnt(k, 100), 'AaÄß') : Promise.resolve());
   Promise.all(fl).catch(() => {}).then(() => { fontsOK++; chLayCache.clear(); bump(); makeIcon(); });
